@@ -95,3 +95,54 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   outline: 2px solid var(--color-signal);
   outline-offset: 2px;
 }
+
+/* Wasteland event weather, drawn over the outpost scene. */
+.event-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.event-dust {
+  background:
+    repeating-linear-gradient(100deg, transparent 0 18px, rgb(234 180 110 / 0.16) 18px 21px, transparent 21px 40px),
+    linear-gradient(90deg, rgb(160 95 40 / 0.65), rgb(160 95 40 / 0.25));
+  background-size: 240px 100%, 100% 100%;
+  animation: event-dust 1.6s linear infinite;
+}
+
+.event-flare {
+  background: radial-gradient(circle at 79% 45%, rgb(255 220 150 / 0.75), rgb(217 96 58 / 0.4) 30%, rgb(166 214 81 / 0.12) 65%, transparent);
+  animation: event-pulse 3.5s ease-in-out infinite;
+}
+
+/* One soft pulse every few seconds, well under any flicker-safety limit. */
+.event-flash {
+  background: linear-gradient(180deg, rgb(127 184 201 / 0.55), rgb(217 96 58 / 0.25));
+  animation: event-pulse 4s ease-in-out infinite;
+}
+
+.event-static {
+  background:
+    repeating-linear-gradient(0deg, rgb(127 184 201 / 0.2) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, rgb(217 96 58 / 0.3), transparent);
+  background-size: 100% 24px, 100% 100%;
+  animation: event-static 2s linear infinite;
+}
+
+@keyframes event-dust {
+  to { background-position: 240px 0, 0 0; }
+}
+
+@keyframes event-static {
+  to { background-position: 0 24px, 0 0; }
+}
+
+@keyframes event-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-sky { animation: none; }
+}

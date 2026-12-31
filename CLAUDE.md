@@ -28,10 +28,16 @@ runtime network calls, except optional self-hosted Umami analytics (see below).
 - **Outpost perks only adjust Supplies and Scrap.** Never add a perk that makes questions
   easier (hints, removing answers, extra time). Structures are data in `src/game/outpost.ts`;
   their drawings are in `src/ui/OutpostScene.tsx`, keyed by level.
-- **Wrong answers never subtract anything.** Supplies at zero is a low-power warning state, never
+- **Wrong answers never subtract anything, except in wasteland events**, where each one costs Scrap
+  (the owner's choice). Events may only take Scrap in hand, never below zero, and never Supplies, XP,
+  structures, or badges. Letting an event pass is always free. Supplies at zero is a low-power warning state, never
   game over. Earned badges are permanent.
 - The boss battle draws one question per group, which gives the official sub-element
   distribution. Exam length and pass mark come from the pool JSON (Technician and General 35/26, Extra 50/37).
+- **Study answers go through `answerField`** (`src/game/save.ts`): the answer, then the daily transmission,
+  then maybe an event. Event answers go through `answerEvent`. Morse never touches cards, XP, or streaks.
+- **The call sign is typed by the player.** Never send it to analytics. Suggested ones must start with Q,
+  a prefix no real station is issued.
 - Save format changes: bump `SAVE_VERSION` in `src/game/save.ts` and add a zustand `migrate`.
 - **Analytics:** the only tracker is optional self-hosted Umami, turned on at runtime by the
   container's `UMAMI_*` env vars (`docker/40-umami.sh` writes `analytics.js`). Send events only

@@ -111,6 +111,14 @@ const TOPICS: Record<string, { label: string; flavor: string; badge: string; min
   '0': { label: 'Safety', flavor: 'RF exposure, towers, and staying alive', badge: 'Still Breathing', miniBoss: 'The Hot Zone' },
 }
 
+export const TOPIC_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
+
+/** The digit a sub-element shares with the same topic in every pool. */
+export const topicOf = (se: SubelementId): string => se.slice(-1)
+
+export const subelementFor = (pool: PoolId, topic: string): SubelementId => subelementIds(pool).find((se) => topicOf(se) === topic)!
+
+/** Takes a sub-element id or a bare topic digit. */
 export function skillInfo(se: SubelementId) {
-  return TOPICS[se.slice(-1)]
+  return TOPICS[topicOf(se)]
 }

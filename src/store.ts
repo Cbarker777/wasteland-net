@@ -8,12 +8,13 @@ import type { Rank } from './game/progression'
 import { trackEvent } from './analytics'
 import { displayId, poolOf, QUESTIONS_BY_ID } from './data/pool'
 import { DAILY_GOAL } from './game/config'
+import { EVENTS_BY_ID } from './game/events'
 import * as game from './game/save'
 
-export type Screen = 'base' | 'outpost' | 'study' | 'boss' | 'skills' | 'badges' | 'log'
+export type Screen = 'base' | 'outpost' | 'study' | 'boss' | 'skills' | 'badges' | 'log' | 'event' | 'morse'
 export type Focus = SubelementId | 'all'
 
-export type Toast = { id: number; kind: 'badge' | 'rank'; title: string; body: string }
+export type Toast = { id: number; kind: 'badge' | 'rank' | 'daily' | 'event'; title: string; body: string }
 
 type State = {
   save: game.Save
@@ -24,7 +25,11 @@ type State = {
   setFocus: (focus: Focus) => void
   setPool: (pool: PoolId) => void
   tick: () => void
-  answerStudy: (id: string, choice: number) => game.AnswerOutcome
+  answerStudy: (id: string, choice: number) => game.FieldOutcome
+  setCallSign: (callSign: string) => void
+  answerEvent: (choice: number) => game.EventOutcome
+  closeEvent: () => void
+  finishMorse: (level: number, correct: number) => { scrap: number; unlocked: boolean }
   startBoss: () => void
   startMiniBoss: (subelement: SubelementId) => void
   answerBoss: (index: number, choice: number | null) => void
@@ -48,6 +53,20 @@ function toastsFor(earned: Badge[], rankUp: Rank | null): Toast[] {
   return out
 }
 
+/** Toast for finishing the daily transmission, if this answer did. */
+function dailyToast(scrap: number): Toast[] {
+  if (!scrap) return []
+  trackEvent('daily-transmission')
+  return [{ id: ++toastId, kind: 'daily', title: 'DAILY TRANSMISSION COMPLETE', body: `+${scrap} scrap. A new one comes in tomorrow.` }]
+}
+
+/** Tracking shared by every question answered with feedback. */
+function trackAnswer(id: string, o: game.AnswerOutcome, answersToday: number) {
+  trackEvent('answer', { pool: poolOf(id), subelement: displayId(QUESTIONS_BY_ID.get(id)!.subelement), correct: o.correct })
+  if (answersToday === DAILY_GOAL) trackEvent('daily-goal')
+  if (o.graduated) trackEvent('graduate', { pool: poolOf(id), to: o.graduated })
+}
+
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
@@ -66,12 +85,31 @@ export const useGame = create<State>()(
         if (r.save !== get().save) set((s) => ({ save: r.save, toasts: [...s.toasts, ...toastsFor(r.earned, null)] }))
       },
       answerStudy: (id, choice) => {
-        const r = game.answerStudy(get().save, id, choice, today(), Math.random)
-        trackEvent('answer', { pool: poolOf(id), subelement: displayId(QUESTIONS_BY_ID.get(id)!.subelement), correct: r.outcome.correct })
-        if (r.save.days[today()] === DAILY_GOAL) trackEvent('daily-goal')
-        if (r.outcome.graduated) trackEvent('graduate', { pool: poolOf(id), to: r.outcome.graduated })
-        set((s) => ({ save: r.save, toasts: [...s.toasts, ...toastsFor(r.outcome.earned, r.outcome.rankUp)] }))
-        return r.outcome
+        const r = game.answerField(get().save, id, choice, today(), Math.random)
+        const o = r.outcome
+        trackAnswer(id, o, r.save.days[today()])
+        const alert: Toast[] = o.event ? [{ id: ++toastId, kind: 'event', title: `EVENT: ${EVENTS_BY_ID[o.event.kind].name.toUpperCase()}`, body: 'Scrap is on the line. Respond when you are ready.' }] : []
+        set((s) => ({ save: r.save, toasts: [...s.toasts, ...toastsFor(o.earned, o.rankUp), ...dailyToast(o.dailyScrap), ...alert] }))
+        return o
+      },
+      // Typed by the player, so it's never sent to analytics.
+      setCallSign: (callSign) => set((s) => ({ save: game.setCallSign(s.save, callSign) })),
+      answerEvent: (choice) => {
+        const e = get().save.event!
+        const id = e.ids[e.answers.indexOf(null)]
+        const r = game.answerEvent(get().save, choice, today(), Math.random)
+        const o = r.outcome
+        trackAnswer(id, o, r.save.days[today()])
+        if (o.finished) trackEvent('wasteland-event', { event: e.kind, score: r.save.event!.correct, won: o.won })
+        set((s) => ({ save: r.save, toasts: [...s.toasts, ...toastsFor(o.earned, o.rankUp), ...dailyToast(o.dailyScrap)] }))
+        return o
+      },
+      closeEvent: () => set((s) => ({ save: game.closeEvent(s.save) })),
+      finishMorse: (level, correct) => {
+        const { save, scrap, unlocked } = game.finishMorse(get().save, level, correct, today())
+        trackEvent('morse-round', { level: level + 1, score: correct })
+        set({ save })
+        return { scrap, unlocked }
       },
       startBoss: () => set((s) => ({ save: game.startBoss(s.save, today(), Math.random) })),
       startMiniBoss: (subelement) => set((s) => ({ save: game.startMiniBoss(s.save, subelement, today(), Math.random), screen: 'boss' })),

@@ -17,9 +17,9 @@ export function Toasts() {
         <button
           key={t.id}
           onClick={() => dismiss(t.id)}
-          className={`toast-in pointer-events-auto rounded-sm border bg-panel-2 p-3 text-left shadow-lg ${t.kind === 'rank' ? 'border-signal' : 'border-rad'}`}
+          className={`toast-in pointer-events-auto rounded-sm border bg-panel-2 p-3 text-left shadow-lg ${t.kind === 'event' ? 'border-rust' : t.kind === 'rank' ? 'border-signal' : 'border-rad'}`}
         >
-          <div className={`text-sm font-bold ${t.kind === 'rank' ? 'text-signal glow' : 'text-rad glow-rad'}`}>{t.title}</div>
+          <div className={`text-sm font-bold ${t.kind === 'event' ? 'text-rust' : t.kind === 'rank' ? 'text-signal glow' : 'text-rad glow-rad'}`}>{t.title}</div>
           <div className="mt-1 text-xs text-sand-dim">{t.body}</div>
         </button>
       ))}

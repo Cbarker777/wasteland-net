@@ -5,6 +5,7 @@ import { skillBreakdown } from '../game/progression'
 import { IDS_BY_POOL, IDS_BY_SUBELEMENT, type AnswerOutcome } from '../game/save'
 import { pickNext, type Pick } from '../game/srs'
 import { today, useGame, type Focus } from '../store'
+import { EventAlert } from '../ui/EventAlert'
 import { Button, Panel } from '../ui/kit'
 import { QuestionCard } from '../ui/QuestionCard'
 import { keyToChoice } from '../ui/util'
@@ -87,6 +88,8 @@ export function Study() {
           This session: {session.correct}/{session.answered}
         </span>
       </div>
+
+      <EventAlert />
 
       <Panel>
         {!q || !current ? (

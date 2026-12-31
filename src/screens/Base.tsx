@@ -8,6 +8,9 @@ import { currentStreak } from '../game/streak'
 import { dailyDecay, daysOfSupplies } from '../game/supplies'
 import { today, useGame } from '../store'
 import { Button, Meter, Panel, Segments } from '../ui/kit'
+import { CallSign } from '../ui/CallSign'
+import { DailyPanel } from '../ui/DailyPanel'
+import { EventAlert } from '../ui/EventAlert'
 import { OutpostScene } from '../ui/OutpostScene'
 
 export function Base() {
@@ -32,7 +35,9 @@ export function Base() {
 
   return (
     <div className="grid gap-4 md:grid-cols-5">
+      <EventAlert className="md:col-span-5" />
       <PoolSelector />
+      <DailyPanel className="md:col-span-5" />
 
       <Panel title="Outpost" right={`${save.scrap.toLocaleString()} scrap`} className="md:col-span-5">
         <button onClick={() => go('outpost')} className="block w-full overflow-hidden rounded-sm ring-1 ring-line hover:ring-signal-dim" aria-label="Open the outpost">
@@ -64,6 +69,7 @@ export function Base() {
             </li>
           ))}
         </ol>
+        <CallSign />
       </Panel>
 
       <Panel title="Supplies" className="md:col-span-2">

@@ -3,7 +3,9 @@ import { trackScreen } from './analytics'
 import { Badges } from './screens/Badges'
 import { Base } from './screens/Base'
 import { Boss } from './screens/Boss'
+import { Event } from './screens/Event'
 import { Log } from './screens/Log'
+import { Morse } from './screens/Morse'
 import { OutpostScreen } from './screens/OutpostScreen'
 import { Skills } from './screens/Skills'
 import { Study } from './screens/Study'
@@ -49,6 +51,8 @@ export default function App() {
         {screen === 'skills' && <Skills />}
         {screen === 'badges' && <Badges />}
         {screen === 'log' && <Log />}
+        {screen === 'event' && <Event />}
+        {screen === 'morse' && <Morse />}
       </main>
       <Toasts />
     </div>

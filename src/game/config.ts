@@ -67,6 +67,37 @@ export const READY_RANGE_TAIL = 0.1
 /** Weak question groups listed at once. */
 export const READY_WEAK_SHOWN = 5
 
+// ── Daily transmission ──
+export const DAILY_SCRAP = 15
+/** Correct answers needed: any topic, any topic in a row, one topic, one topic in a row. */
+export const DAILY_ANY_GOAL = 12
+export const DAILY_RUN_GOAL = 5
+export const DAILY_TOPIC_GOAL = 5
+export const DAILY_TOPIC_RUN_GOAL = 3
+
+// ── Wasteland events (the only place a wrong answer costs anything) ──
+export const EVENT_LENGTH = 5
+/** Scrap per right answer, on top of the usual reward, and lost per wrong one. */
+export const EVENT_SCRAP_RIGHT = 6
+export const EVENT_SCRAP_WRONG = 5
+/** Right answers needed to beat the event, and the bonus for it. */
+export const EVENT_WIN = 4
+export const EVENT_WIN_SCRAP = 10
+/** After this many answers in a day (per event), each study answer has this chance of setting one off. */
+export const EVENT_MIN_ANSWERS = 5
+export const EVENT_CHANCE = 0.15
+export const EVENT_MAX_PER_DAY = 2
+
+// ── Morse practice ──
+export const MORSE_ROUND = 10
+/** Right answers in a round to unlock the next level. */
+export const MORSE_PASS = 8
+export const MORSE_SCRAP = 1
+export const MORSE_DAILY_SCRAP = 15
+/** Dot length; 80 ms is about 15 words per minute. */
+export const MORSE_DOT_MS = 80
+export const MORSE_TONE_HZ = 600
+
 // ── Streaks and badges ──
 /** Answers in a day for it to count toward the study streak. */
 export const DAILY_GOAL = 10

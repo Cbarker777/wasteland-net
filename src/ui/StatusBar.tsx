@@ -1,5 +1,6 @@
 import { POOLS } from '../data/pool'
 import { DAILY_GOAL, SUPPLIES_LOW } from '../game/config'
+import { eventFinished } from '../game/events'
 import { rankFor } from '../game/progression'
 import { currentStreak } from '../game/streak'
 import { perks } from '../game/outpost'
@@ -14,8 +15,12 @@ const NAV: { id: Screen; label: string }[] = [
   { id: 'boss', label: 'Boss Battle' },
   { id: 'skills', label: 'Skills' },
   { id: 'badges', label: 'Badges' },
+  { id: 'morse', label: 'Morse' },
   { id: 'log', label: 'Radio Log' },
 ]
+
+/** Only shown while there's an event. */
+const EVENT_NAV: { id: Screen; label: string } = { id: 'event', label: 'Event' }
 
 export function StatusBar() {
   const save = useGame((s) => s.save)
@@ -34,7 +39,10 @@ export function StatusBar() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button onClick={() => go('base')} className="flex items-center gap-2 text-left" aria-label="Wasteland Net home">
             <Antenna />
-            <span className="text-lg font-bold tracking-[0.2em] text-signal glow">WASTELAND NET</span>
+            <span>
+              <span className="block text-lg font-bold tracking-[0.2em] text-signal glow">WASTELAND NET</span>
+              {save.callSign && <span className="block text-xs tracking-[0.2em] text-sand-dim">DE {save.callSign}</span>}
+            </span>
             <span className="rounded-sm px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-signal uppercase ring-1 ring-signal-dim">{POOLS[save.pool].name}</span>
           </button>
 
@@ -74,7 +82,7 @@ export function StatusBar() {
         </div>
 
         <nav className="-mb-px mt-3 flex gap-1 overflow-x-auto" aria-label="Screens">
-          {NAV.map((n) => (
+          {(save.event ? [...NAV.slice(0, 1), EVENT_NAV, ...NAV.slice(1)] : NAV).map((n) => (
             <button
               key={n.id}
               onClick={() => go(n.id)}
@@ -84,7 +92,7 @@ export function StatusBar() {
               }`}
             >
               {n.label}
-              {n.id === 'boss' && save.activeBoss && <span className="ml-1 text-rust">●</span>}
+              {((n.id === 'event' && save.event && !eventFinished(save.event)) || (n.id === 'boss' && save.activeBoss)) && <span className="ml-1 text-rust">●</span>}
             </button>
           ))}
         </nav>

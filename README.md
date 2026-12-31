@@ -13,8 +13,12 @@ A gamified study tool for the FCC **Technician** (Element 2), **General** (Eleme
 - **Survivor rank.** XP from correct answers moves you through Scavenger → Signal Runner → Relay Keeper → Net Control → Wasteland Elmer.
 - **Ten skill trees per pool.** Each sub-element (T1–T0, G1–G0, or E1–E0) levels up on its own. The Skills screen shows your strengths and weak spots.
 - **Exam readiness.** The Skills screen predicts your score if you took the selected exam today, with a likely range, and lists your weakest question groups. It's an estimate from your answers so far: unseen questions start as guesses and follow how often you get new ones right, and overdue reviews fade.
-- **Supplies.** They decay a little every day. Correct answers restock them, and fixing a question you missed pays a bonus. Wrong answers never cost anything. Running out puts the radio in a low-power state until you study again. It is never game over.
-- **Outpost.** Correct answers also bring back Scrap, a building material that never decays. Spend it to build and upgrade six structures (Radio Tower, Water Purifier, Greenhouse, Field Clinic, Solar Array, Signal Bunker). Each one changes the outpost scene and adds a small Supplies or Scrap perk. None of them make questions easier.
+- **Supplies.** They decay a little every day. Correct answers restock them, and fixing a question you missed pays a bonus. Wrong answers never cost Supplies. Running out puts the radio in a low-power state until you study again. It is never game over.
+- **Outpost.** Correct answers also bring back Scrap, a building material that never decays. Only wasteland events can take any away. Spend it to build and upgrade six structures (Radio Tower, Water Purifier, Greenhouse, Field Clinic, Solar Array, Signal Bunker). Each one changes the outpost scene and adds a small Supplies or Scrap perk. None of them make questions easier.
+- **Daily transmission.** One small challenge a day, such as five antenna questions in a row, for bonus Scrap.
+- **Wasteland events.** Now and then trouble breaks out while you study: a dust storm, a solar flare, raider jammers, ten in all, one per topic. Five questions follow. Right answers win extra Scrap and wrong ones cost it. This is the only place in the game a wrong answer costs anything. It only takes Scrap you're holding, and letting an event pass is free.
+- **Morse practice.** Listen and pick what was sent, from single letters up to whole call signs. It isn't on the exam, but it pays a little Scrap.
+- **Call sign.** Pick a call sign for your survivor, or use your real one once you're licensed. It's kept in your save and never sent anywhere.
 - **Boss battle.** A simulated exam that draws one question from each group, matching the real sub-element distribution. Technician and both General pools are 35 questions (26 to pass), Extra is 50 (37 to pass).
 - **Mini bosses.** A 10-question test on one sub-element, spread evenly across its question groups, with no feedback until the end. 8 of 10 passes (the real exams' 74%). Start one from the Skills screen. Results show per question group and never count toward full boss badges or skill mastery.
 - **Badges.** Study streaks (7/30/100 days), building and maxing the outpost, passing and perfect boss battles and sub-element mastery for each pool, and a survivor badge for 30 straight days with Supplies above zero.
@@ -59,7 +63,7 @@ The container can report anonymous usage to your own [Umami](https://umami.is) i
 | `UMAMI_WEBSITE_ID` | `a1b2c3d4-…` | Required, from Umami → Settings → Websites |
 | `UMAMI_DOMAINS` | `wasteland.example.org` | Optional: only count visits to this hostname |
 
-It tracks screen views (as virtual pages like `/study` and `/boss`) and game events: `answer` (pool, sub-element, correct), `graduate`, `daily-goal`, `boss-battle` and `mini-boss` (score, passed), `build`, `badge`, `rank-up`, `pool-select`, `save-export`, `save-import`, and `save-reset`. It never sends names, question text, or anything typed. Umami is cookieless and the tracker respects Do Not Track.
+It tracks screen views (as virtual pages like `/study` and `/boss`) and game events: `answer` (pool, sub-element, correct), `graduate`, `daily-goal`, `boss-battle` and `mini-boss` (score, passed), `build`, `daily-transmission`, `wasteland-event` (event, score, won), `morse-round` (level, score), `badge`, `rank-up`, `pool-select`, `save-export`, `save-import`, and `save-reset`. It never sends names, call signs, question text, or anything typed. Umami is cookieless and the tracker respects Do Not Track.
 
 ## Install it on your phone and use it offline
 

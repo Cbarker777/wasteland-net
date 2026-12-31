@@ -3,6 +3,12 @@ import { trackEvent } from '../analytics'
 import { POOL_ORDER, POOLS } from '../data/pool'
 import {
   DAILY_GOAL,
+  DAILY_SCRAP,
+  EVENT_LENGTH,
+  EVENT_SCRAP_RIGHT,
+  EVENT_SCRAP_WRONG,
+  EVENT_WIN,
+  EVENT_WIN_SCRAP,
   GRADUATE_STREAK,
   LONG_FIRST_DAYS,
   MEDIUM_INTERVALS_DAYS,
@@ -73,6 +79,12 @@ export function Log() {
     <div className="grid gap-4 md:grid-cols-2">
       <Panel title="Service record">
         <dl className="grid grid-cols-2 gap-y-2 text-sm">
+          {save.callSign && (
+            <>
+              <dt className="text-sand-dim">Call sign</dt>
+              <dd className="text-signal">{save.callSign}</dd>
+            </>
+          )}
           <dt className="text-sand-dim">Answers logged</dt>
           <dd>{seen.toLocaleString()}</dd>
           <dt className="text-sand-dim">Accuracy</dt>
@@ -89,6 +101,14 @@ export function Log() {
           <dd>{longestStreak(save.days)} days</dd>
           <dt className="text-sand-dim">Boss battles</dt>
           <dd>{save.bossHistory.length}</dd>
+          <dt className="text-sand-dim">Events beaten</dt>
+          <dd>
+            {save.eventLog.won} / {save.eventLog.faced}
+          </dd>
+          <dt className="text-sand-dim">Daily transmissions</dt>
+          <dd>{save.daily.completed}</dd>
+          <dt className="text-sand-dim">Morse copied</dt>
+          <dd>{save.morse.copied.toLocaleString()}</dd>
           <dt className="text-sand-dim">On the air since</dt>
           <dd>{save.createdAt}</dd>
         </dl>
@@ -162,8 +182,16 @@ export function Log() {
             only come from spaced repetition over days.
           </Rule>
           <Rule title="Outpost">
-            Every correct answer also brings back {SCRAP_CORRECT} Scrap, with more when a question moves up a pool or you pass a boss battle. Scrap never decays.
+            Every correct answer also brings back {SCRAP_CORRECT} Scrap, with more when a question moves up a pool or you pass a boss battle. Scrap never decays, but wasteland events can take some.
             Spend it on the Outpost screen. Each structure has 3 levels and a small perk that adjusts Supplies or Scrap. None of them make questions easier.
+          </Rule>
+          <Rule title="Daily transmission">
+            One small challenge a day, shown on Base. Finish it for {DAILY_SCRAP} Scrap. Study and event answers count; boss battles don't.
+          </Rule>
+          <Rule title="Wasteland events">
+            Now and then trouble breaks out while you study: {EVENT_LENGTH} questions on one topic. Each right answer wins {EVENT_SCRAP_RIGHT} extra Scrap and each wrong
+            one costs {EVENT_SCRAP_WRONG}. Get {EVENT_WIN} right for {EVENT_WIN_SCRAP} more. Events are the only place a wrong answer costs anything, and they only take
+            Scrap you're holding. Letting one pass is free, and it moves on by itself at midnight.
           </Rule>
           <Rule title="Boss battle">
             One question from each question group, matching the real exam:{' '}

@@ -7,10 +7,16 @@
  * to one pool. Question ids are unique across pools (T…, G…, 27:G…, E…), so one
  * `cards` map holds them all.
  */
-import { ALL_SUBELEMENTS, POOL_ORDER, POOLS, QUESTIONS_BY_ID, type PoolId, type SubelementId } from '../data/pool'
+import { ALL_SUBELEMENTS, POOL_ORDER, POOLS, QUESTIONS_BY_ID, subelementFor, topicOf, type PoolId, type SubelementId } from '../data/pool'
 import { newlyEarned, type Badge } from './badges'
 import { buildExam, buildMiniExam, miniPassMark, scoreExam, type ExamScore } from './boss'
 import {
+  DAILY_SCRAP,
+  EVENT_SCRAP_RIGHT,
+  EVENT_SCRAP_WRONG,
+  EVENT_WIN,
+  EVENT_WIN_SCRAP,
+  MORSE_PASS,
   SCRAP_BOSS_PASS,
   SCRAP_CORRECT,
   SCRAP_GRADUATE_LONG,
@@ -22,13 +28,16 @@ import {
   XP_GRADUATE_LONG,
   XP_GRADUATE_MEDIUM,
 } from './config'
+import { advanceDaily, newDaily, type DailyState } from './daily'
+import { eventFinished, eventQuestions, EVENTS, eventStrikes, newEventLog, type ActiveEvent, type EventLog } from './events'
+import { MORSE_LEVELS, morseScrap, newMorse, type MorseState } from './morse'
 import { emptyOutpost, nextCost, perks, structuresBuilt, structuresMaxed, type Outpost, type Perks, type StructureId } from './outpost'
 import { rankFor, skillBreakdown, SKILL_MAX_LEVEL, type Rank } from './progression'
 import { applyAnswer, type AnswerResult, type Cards, type Rng } from './srs'
 import { longestStreak, type DayLog } from './streak'
 import { decaySupplies, gainSupplies, initialSupplies, survivorDays, type Supplies } from './supplies'
 
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 export const DEFAULT_POOL: PoolId = 'extra'
 
 export type BossRecord = {
@@ -74,6 +83,12 @@ export type Save = {
   activeBoss: ActiveBoss | null
   /** Badge id → date earned. */
   badges: Record<string, string>
+  /** Chosen by the player; null until then. Never sent to analytics. */
+  callSign: string | null
+  daily: DailyState
+  event: ActiveEvent | null
+  eventLog: EventLog
+  morse: MorseState
 }
 
 export function newSave(today: string): Save {
@@ -93,7 +108,13 @@ export function newSave(today: string): Save {
     miniBosses: {},
     activeBoss: null,
     badges: {},
+    ...newFieldLife(today),
   }
+}
+
+/** Everything added in save version 5. */
+function newFieldLife(today: string) {
+  return { callSign: null, daily: newDaily(today), event: null, eventLog: newEventLog(today), morse: newMorse(today) }
 }
 
 export const IDS_BY_SUBELEMENT: Record<SubelementId, string[]> = Object.fromEntries(
@@ -132,7 +153,9 @@ function awardBadges(save: Save, today: string): { save: Save; earned: Badge[] }
 /** Run on load and periodically: applies daily Supplies decay and checks time-based badges. */
 export function tick(save: Save, today: string): { save: Save; earned: Badge[] } {
   const supplies = decaySupplies(save.supplies, today, perks(save.outpost).decayMultiplier)
-  return awardBadges(supplies === save.supplies ? save : { ...save, supplies }, today)
+  // An event passes at the end of its day.
+  const over = save.event !== null && save.event.date < today
+  return awardBadges(supplies === save.supplies && !over ? save : { ...save, supplies, event: over ? null : save.event }, today)
 }
 
 export function setPool(save: Save, pool: PoolId): Save {
@@ -203,6 +226,107 @@ export function answerStudy(save: Save, id: string, choice: number, today: strin
       rankUp: after.index > before ? after.rank : null,
       earned: awarded.earned,
     },
+  }
+}
+
+export function setCallSign(save: Save, callSign: string | null): Save {
+  return { ...save, callSign }
+}
+
+/** Counts an answer toward the daily transmission and pays out when it's finished. */
+function countDaily(save: Save, id: string, correct: boolean, today: string): { save: Save; dailyScrap: number } {
+  const { daily, finished } = advanceDaily(save.daily, today, topicOf(QUESTIONS_BY_ID.get(id)!.subelement), correct)
+  const dailyScrap = finished ? DAILY_SCRAP : 0
+  return { save: { ...save, daily, scrap: save.scrap + dailyScrap }, dailyScrap }
+}
+
+export type FieldOutcome = AnswerOutcome & {
+  /** Scrap from finishing the daily transmission with this answer. */
+  dailyScrap: number
+  /** Event that broke out after this answer. */
+  event: ActiveEvent | null
+}
+
+/** A study answer as played: the answer itself, then the daily transmission, then maybe an event. */
+export function answerField(save: Save, id: string, choice: number, today: string, rng: Rng): { save: Save; outcome: FieldOutcome } {
+  const r = answerStudy(save, id, choice, today, rng)
+  const d = countDaily(r.save, id, r.outcome.correct, today)
+  const clear = !d.save.event || eventFinished(d.save.event)
+  const strikes = clear && !d.save.activeBoss && eventStrikes(d.save.eventLog, today, d.save.days[today], rng)
+  const next = strikes ? startEvent(d.save, today, rng) : d.save
+  return { save: next, outcome: { ...r.outcome, dailyScrap: d.dailyScrap, event: strikes ? next.event : null } }
+}
+
+/** Sets off a random event on the save's current pool. */
+export function startEvent(save: Save, today: string, rng: Rng): Save {
+  const def = EVENTS[Math.floor(rng() * EVENTS.length)]
+  const subelement = subelementFor(save.pool, def.topic)
+  const ids = eventQuestions(IDS_BY_SUBELEMENT[subelement], save.cards, rng)
+  const log = save.eventLog
+  return {
+    ...save,
+    event: { kind: def.id, date: today, pool: save.pool, subelement, ids, answers: ids.map(() => null), correct: 0, net: 0 },
+    eventLog: { ...log, date: today, today: (log.date === today ? log.today : 0) + 1 },
+  }
+}
+
+export type EventOutcome = AnswerOutcome & {
+  dailyScrap: number
+  /** Event Scrap won (positive) or lost (negative) on this question. */
+  stake: number
+  finished: boolean
+  won: boolean
+  winBonus: number
+}
+
+/**
+ * Answers the event's next question. It counts as normal study, and also wins
+ * or costs Scrap. A loss never takes more than the Scrap in hand.
+ */
+export function answerEvent(save: Save, choice: number, today: string, rng: Rng): { save: Save; outcome: EventOutcome } {
+  const e = save.event
+  const i = e ? e.answers.indexOf(null) : -1
+  if (!e || i < 0) throw new Error('No event in progress')
+  const r = answerStudy(save, e.ids[i], choice, today, rng)
+  const d = countDaily(r.save, e.ids[i], r.outcome.correct, today)
+
+  const stake = r.outcome.correct ? EVENT_SCRAP_RIGHT : -Math.min(EVENT_SCRAP_WRONG, d.save.scrap)
+  const answers = e.answers.slice()
+  answers[i] = choice
+  const correct = e.correct + (r.outcome.correct ? 1 : 0)
+  const finished = eventFinished({ ...e, answers })
+  const won = finished && correct >= EVENT_WIN
+  const winBonus = won ? EVENT_WIN_SCRAP : 0
+  const log = d.save.eventLog
+  return {
+    save: {
+      ...d.save,
+      scrap: d.save.scrap + stake + winBonus,
+      event: { ...e, answers, correct, net: e.net + stake + winBonus },
+      eventLog: finished ? { ...log, faced: log.faced + 1, won: log.won + (won ? 1 : 0) } : log,
+    },
+    outcome: { ...r.outcome, dailyScrap: d.dailyScrap, stake, finished, won, winBonus },
+  }
+}
+
+/** Clears a finished event, or lets one pass. Costs nothing. */
+export function closeEvent(save: Save): Save {
+  return { ...save, event: null }
+}
+
+/** Banks a finished Morse round. Never touches exam cards, XP, or streaks. */
+export function finishMorse(save: Save, level: number, correct: number, today: string): { save: Save; scrap: number; unlocked: boolean } {
+  const m = save.morse
+  const scrap = morseScrap(m, correct, today)
+  const unlocked = correct >= MORSE_PASS && level === m.level && level < MORSE_LEVELS.length - 1
+  return {
+    save: {
+      ...save,
+      scrap: save.scrap + scrap,
+      morse: { level: m.level + (unlocked ? 1 : 0), copied: m.copied + correct, scrapDate: today, scrapToday: (m.scrapDate === today ? m.scrapToday : 0) + scrap },
+    },
+    scrap,
+    unlocked,
   }
 }
 
@@ -330,6 +454,7 @@ export function build(save: Save, id: StructureId, today: string): BuildResult {
  * v2 → v3: adds Scrap and the outpost, with back-pay of Scrap for every
  * correct answer already logged.
  * v3 → v4: adds mini boss records.
+ * v4 → v5: adds the call sign, daily transmission, events, and Morse practice.
  */
 export function migrateSave(data: unknown): Save {
   let s = data as Record<string, unknown> & Partial<Save>
@@ -347,7 +472,10 @@ export function migrateSave(data: unknown): Save {
     s = { ...s, version: 3 as never, scrap: correctSoFar * SCRAP_CORRECT, outpost: emptyOutpost(), lastChargeDate: null }
   }
   if ((s.version as number) === 3) {
-    s = { ...s, version: SAVE_VERSION, miniBosses: {} }
+    s = { ...s, version: 4 as never, miniBosses: {} }
+  }
+  if ((s.version as number) === 4) {
+    s = { ...s, version: SAVE_VERSION, ...newFieldLife(s.supplies!.lastDecayDate) }
   }
   return s as Save
 }
