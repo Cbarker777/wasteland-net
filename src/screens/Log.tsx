@@ -138,6 +138,8 @@ export function Log() {
         </div>
       </Panel>
 
+      <OfflinePanel />
+
       <Panel title="Field manual" className="md:col-span-2">
         <div className="grid gap-4 text-sm leading-relaxed text-sand-dim md:grid-cols-2">
           <Rule title="Scavenging (study)">
@@ -173,6 +175,48 @@ export function Log() {
         </div>
       </Panel>
     </div>
+  )
+}
+
+/** How to install and use the game offline. Shorter once it's running from the Home Screen icon. */
+function OfflinePanel() {
+  if (isInstalled()) {
+    return (
+      <Panel title="Off the grid" right="Installed" className="md:col-span-2">
+        <ul className="grid list-disc gap-2 pl-5 text-sm leading-relaxed text-sand-dim">
+          <li>The whole game works without a signal once you've opened it online for a few seconds. To check, turn on airplane mode, close the app fully, and reopen it.</li>
+          <li>On iPhone, this app keeps its own save, separate from Safari. To bring progress over, export it in Safari, then use Import save here.</li>
+          <li>New versions download when you open the app online. If one doesn't appear, close the app fully and reopen it.</li>
+          <li>Deleting the app deletes its save, so export a backup now and then.</li>
+        </ul>
+      </Panel>
+    )
+  }
+  return (
+    <Panel title="Off the grid" right="Install and play offline" className="md:col-span-2">
+      <p className="text-sm text-sand-dim">Put the game on your phone and it works with no signal at all.</p>
+      <div className="mt-3 grid gap-5 text-sm leading-relaxed text-sand-dim md:grid-cols-2">
+        <div>
+          <h3 className="mb-1 text-signal">iPhone</h3>
+          <ol className="grid list-decimal gap-1.5 pl-5">
+            <li>In Safari, tap Export save above and save the file.</li>
+            <li>Tap Share, then Add to Home Screen.</li>
+            <li>Open the game from the new icon while you're online, and give it a few seconds to download.</li>
+            <li>In the new app, come back to this page, tap Import save, and pick the file.</li>
+          </ol>
+          <p className="mt-2 text-xs text-static">The app keeps its own save, separate from Safari, so study from the icon after that.</p>
+        </div>
+        <div>
+          <h3 className="mb-1 text-signal">Android</h3>
+          <ol className="grid list-decimal gap-1.5 pl-5">
+            <li>In Chrome, tap Export save above for a backup.</li>
+            <li>Open the menu and tap Add to Home screen or Install app.</li>
+            <li>Open the game from the new icon while you're online, and give it a few seconds to download.</li>
+          </ol>
+        </div>
+      </div>
+      {!window.isSecureContext && <p className="mt-3 text-xs text-rust">This address isn't HTTPS, so offline play won't work from here. Open the game's https:// address first.</p>}
+    </Panel>
   )
 }
 
