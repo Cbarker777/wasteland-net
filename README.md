@@ -61,6 +61,17 @@ The container can report anonymous usage to your own [Umami](https://umami.is) i
 
 It tracks screen views (as virtual pages like `/study` and `/boss`) and game events: `answer` (pool, sub-element, correct), `graduate`, `daily-goal`, `boss-battle` and `mini-boss` (score, passed), `build`, `badge`, `rank-up`, `pool-select`, `save-export`, `save-import`, and `save-reset`. It never sends names, question text, or anything typed. Umami is cookieless and the tracker respects Do Not Track.
 
+## Install it on your phone and use it offline
+
+Open the game over **HTTPS** (offline support doesn't work on a plain `http://<unraid-ip>` address), then:
+
+- **iPhone:** in Safari, tap **Share → Add to Home Screen**, then open it from the icon once while online.
+- **Android:** in Chrome, open the menu and tap **Add to Home screen** or **Install app**.
+
+After that first visit the whole game works without a signal: every pool, diagram, and boss battle. It also opens from the saved copy if the server is down. New versions download the next time you open it online; if one doesn't appear, close the app fully and reopen it.
+
+On iPhone the installed app keeps its own save, separate from Safari. To bring your progress along, use **Radio Log → Export save** in Safari, then **Import save** in the installed app. Deleting the icon deletes its save, so export a backup now and then.
+
 ## Your progress lives in the browser
 
 No accounts, no sync. Progress is saved in the browser's `localStorage` for the address you open it at, so each browser or device keeps its own save. Use **Radio Log → Export save** to back it up, or to move it to another device with **Import save**. Clearing site data for the address erases the save.

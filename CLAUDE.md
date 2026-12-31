@@ -37,4 +37,9 @@ runtime network calls, except optional self-hosted Umami analytics (see below).
   container's `UMAMI_*` env vars (`docker/40-umami.sh` writes `analytics.js`). Send events only
   through `src/analytics.ts`, from the store, never from `src/game/`. Event data is game facts
   only: never names, free text, question text, or anything a player typed. No other trackers.
+- **Offline:** `src/offline/service-worker.js` is the service worker; `scripts/offline-plugin.ts` fills in
+  the list of built files. Pages are network first, other built files saved-copy first. It only runs in
+  production builds, and never touches localStorage. `analytics.js` must stay out of the saved files and
+  load with `async`, or a weak signal blocks startup. nginx must serve `service-worker.js` with `no-store`
+  (Cloudflare otherwise holds it for hours).
 - Run `npm test` and `npm run lint` before committing.

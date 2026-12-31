@@ -20,6 +20,7 @@ import {
 import { miniPassMark } from '../game/boss'
 import { IDS_BY_POOL } from '../game/save'
 import { longestStreak } from '../game/streak'
+import { isInstalled } from '../offline/register'
 import { today, useGame } from '../store'
 import { Button, Panel } from '../ui/kit'
 import { pct } from '../ui/util'
@@ -36,12 +37,23 @@ export function Log() {
   const seen = cards.reduce((n, c) => n + c.seen, 0)
   const correct = cards.reduce((n, c) => n + c.correct, 0)
 
-  const exportSave = () => {
+  const exportSave = async () => {
     trackEvent('save-export')
+    const name = `wasteland-net-save-${today()}.json`
     const blob = new Blob([JSON.stringify(save)], { type: 'application/json' })
+    // Downloads are unreliable in iPhone Home Screen apps, so use the share sheet ("Save to Files") there.
+    const file = new File([blob], name, { type: blob.type })
+    if (isInstalled() && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] })
+        return
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return // closed the share sheet
+      }
+    }
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `wasteland-net-save-${today()}.json`
+    a.download = name
     a.click()
     URL.revokeObjectURL(a.href)
   }
