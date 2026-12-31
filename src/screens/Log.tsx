@@ -9,6 +9,9 @@ import {
   EVENT_SCRAP_WRONG,
   EVENT_WIN,
   EVENT_WIN_SCRAP,
+  MORSE_DAILY_SCRAP,
+  MORSE_PASS,
+  MORSE_ROUND,
   GRADUATE_STREAK,
   LONG_FIRST_DAYS,
   MEDIUM_INTERVALS_DAYS,
@@ -192,6 +195,10 @@ export function Log() {
             Now and then trouble breaks out while you study: {EVENT_LENGTH} questions on one topic. Each right answer wins {EVENT_SCRAP_RIGHT} extra Scrap and each wrong
             one costs {EVENT_SCRAP_WRONG}. Get {EVENT_WIN} right for {EVENT_WIN_SCRAP} more. Events are the only place a wrong answer costs anything, and they only take
             Scrap you're holding. Letting one pass is free, and it moves on by itself at midnight.
+          </Rule>
+          <Rule title="Morse lessons">
+            Two letters to start, then one more each time you copy {MORSE_PASS} of {MORSE_ROUND}. Every new sound is played for you before it's quizzed. Pays up to{' '}
+            {MORSE_DAILY_SCRAP} Scrap a day.
           </Rule>
           <Rule title="Boss battle">
             One question from each question group, matching the real exam:{' '}

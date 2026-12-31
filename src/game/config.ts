@@ -88,14 +88,24 @@ export const EVENT_MIN_ANSWERS = 5
 export const EVENT_CHANCE = 0.15
 export const EVENT_MAX_PER_DAY = 2
 
-// ── Morse practice ──
+// ── Morse lessons ──
 export const MORSE_ROUND = 10
-/** Right answers in a round to unlock the next level. */
-export const MORSE_PASS = 8
+/** Copies needed in a letters round to open the next lesson. */
+export const MORSE_PASS = 9
+/** Signals in a letters round always given to the newest characters. */
+export const MORSE_NEW_SHARE = 3
+/** Most extra weight a troublesome character can build up. */
+export const MORSE_MISS_CAP = 4
+/** Words that must be spellable with the taught letters before word practice opens. */
+export const MORSE_WORDS_MIN = 12
+/** Digits taught before call sign practice opens (Q is needed too). */
+export const MORSE_CALLS_DIGITS = 2
 export const MORSE_SCRAP = 1
 export const MORSE_DAILY_SCRAP = 15
-/** Dot length; 80 ms is about 15 words per minute. */
-export const MORSE_DOT_MS = 80
+/** 65 ms dots is about 18 words a minute. Slower letters teach counting instead of listening. */
+export const MORSE_DOT_MS = 65
+/** Dots of silence between the characters of a word (standard is 3). */
+export const MORSE_LETTER_GAP = 10
 export const MORSE_TONE_HZ = 600
 
 // ── Streaks and badges ──

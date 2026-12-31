@@ -278,7 +278,7 @@ describe('save files', () => {
       badges: { 'boss-pass': today },
     }
     const save = parseSave(JSON.stringify(v1))
-    expect(save).toMatchObject({ version: 5, pool: 'extra', miniBosses: {}, xp: 540, badges: { 'boss-pass': today } })
+    expect(save).toMatchObject({ version: 6, pool: 'extra', miniBosses: {}, xp: 540, badges: { 'boss-pass': today } })
     // Back-pay: Scrap for every correct answer already logged.
     expect(save.scrap).toBe(3 * SCRAP_CORRECT)
     expect(save.outpost).toEqual(emptyOutpost())

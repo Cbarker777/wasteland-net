@@ -60,7 +60,7 @@ const SCREEN_TITLES: Record<Screen, string> = {
   badges: 'Badges',
   log: 'Radio Log',
   event: 'Wasteland Event',
-  morse: 'Morse Practice',
+  morse: 'Morse Lessons',
 }
 
 /** Screens aren't URLs (no router), so each one is sent as a virtual pageview. */

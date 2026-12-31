@@ -35,7 +35,7 @@ export function buildMiniExam(se: Subelement, questions: readonly Question[], rn
 
 export const miniPassMark = (length: number) => Math.ceil(length * MINI_PASS_RATIO)
 
-function shuffle<T>(items: T[], rng: Rng): T[] {
+export function shuffle<T>(items: T[], rng: Rng): T[] {
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[items[i], items[j]] = [items[j], items[i]]

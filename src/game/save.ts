@@ -16,7 +16,6 @@ import {
   EVENT_SCRAP_WRONG,
   EVENT_WIN,
   EVENT_WIN_SCRAP,
-  MORSE_PASS,
   SCRAP_BOSS_PASS,
   SCRAP_CORRECT,
   SCRAP_GRADUATE_LONG,
@@ -30,14 +29,14 @@ import {
 } from './config'
 import { advanceDaily, newDaily, type DailyState } from './daily'
 import { eventFinished, eventQuestions, EVENTS, eventStrikes, newEventLog, type ActiveEvent, type EventLog } from './events'
-import { MORSE_LEVELS, morseScrap, newMorse, type MorseState } from './morse'
+import { gradeMorse, morseFromLevels, morseScrap, newMorse, nextLesson, teachNext, type MorseAnswer, type MorseKind, type MorseState } from './morse'
 import { emptyOutpost, nextCost, perks, structuresBuilt, structuresMaxed, type Outpost, type Perks, type StructureId } from './outpost'
 import { rankFor, skillBreakdown, SKILL_MAX_LEVEL, type Rank } from './progression'
 import { applyAnswer, type AnswerResult, type Cards, type Rng } from './srs'
 import { longestStreak, type DayLog } from './streak'
 import { decaySupplies, gainSupplies, initialSupplies, survivorDays, type Supplies } from './supplies'
 
-export const SAVE_VERSION = 5
+export const SAVE_VERSION = 6
 export const DEFAULT_POOL: PoolId = 'extra'
 
 export type BossRecord = {
@@ -112,7 +111,7 @@ export function newSave(today: string): Save {
   }
 }
 
-/** Everything added in save version 5. */
+/** Everything added in save version 5, in its current form. */
 function newFieldLife(today: string) {
   return { callSign: null, daily: newDaily(today), event: null, eventLog: newEventLog(today), morse: newMorse(today) }
 }
@@ -314,20 +313,18 @@ export function closeEvent(save: Save): Save {
   return { ...save, event: null }
 }
 
+/** Marks the next Morse lesson's characters as taught. */
+export function teachMorse(save: Save): Save {
+  return { ...save, morse: teachNext(save.morse) }
+}
+
 /** Banks a finished Morse round. Never touches exam cards, XP, or streaks. */
-export function finishMorse(save: Save, level: number, correct: number, today: string): { save: Save; scrap: number; unlocked: boolean } {
+export function finishMorse(save: Save, kind: MorseKind, answers: MorseAnswer[], today: string): { save: Save; scrap: number; unlocked: boolean } {
   const m = save.morse
-  const scrap = morseScrap(m, correct, today)
-  const unlocked = correct >= MORSE_PASS && level === m.level && level < MORSE_LEVELS.length - 1
-  return {
-    save: {
-      ...save,
-      scrap: save.scrap + scrap,
-      morse: { level: m.level + (unlocked ? 1 : 0), copied: m.copied + correct, scrapDate: today, scrapToday: (m.scrapDate === today ? m.scrapToday : 0) + scrap },
-    },
-    scrap,
-    unlocked,
-  }
+  const graded = gradeMorse(m, kind, answers)
+  const scrap = morseScrap(m, graded.copied - m.copied, today)
+  const morse = { ...graded, scrapDate: today, scrapToday: (m.scrapDate === today ? m.scrapToday : 0) + scrap }
+  return { save: { ...save, scrap: save.scrap + scrap, morse }, scrap, unlocked: graded.passed && !m.passed && nextLesson(graded).length > 0 }
 }
 
 /** Starts a boss battle on the save's current pool. */
@@ -455,6 +452,7 @@ export function build(save: Save, id: StructureId, today: string): BuildResult {
  * correct answer already logged.
  * v3 → v4: adds mini boss records.
  * v4 → v5: adds the call sign, daily transmission, events, and Morse practice.
+ * v5 → v6: Morse levels become a list of taught letters.
  */
 export function migrateSave(data: unknown): Save {
   let s = data as Record<string, unknown> & Partial<Save>
@@ -476,6 +474,9 @@ export function migrateSave(data: unknown): Save {
   }
   if ((s.version as number) === 4) {
     s = { ...s, version: SAVE_VERSION, ...newFieldLife(s.supplies!.lastDecayDate) }
+  }
+  if ((s.version as number) === 5) {
+    s = { ...s, version: SAVE_VERSION, morse: morseFromLevels(s.morse as never) }
   }
   return s as Save
 }

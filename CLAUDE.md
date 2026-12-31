@@ -35,7 +35,8 @@ runtime network calls, except optional self-hosted Umami analytics (see below).
 - The boss battle draws one question per group, which gives the official sub-element
   distribution. Exam length and pass mark come from the pool JSON (Technician and General 35/26, Extra 50/37).
 - **Study answers go through `answerField`** (`src/game/save.ts`): the answer, then the daily transmission,
-  then maybe an event. Event answers go through `answerEvent`. Morse never touches cards, XP, or streaks.
+  then maybe an event. Event answers go through `answerEvent`. Morse never touches cards, XP, or streaks,
+  and only quizzes on characters already taught (`taught` in `src/game/morse.ts`).
 - **The call sign is typed by the player.** Never send it to analytics. Suggested ones must start with Q,
   a prefix no real station is issued.
 - Save format changes: bump `SAVE_VERSION` in `src/game/save.ts` and add a zustand `migrate`.

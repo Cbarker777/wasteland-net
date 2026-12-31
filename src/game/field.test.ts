@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { POOL_ORDER, POOLS, QUESTIONS_BY_ID, skillInfo, subelementFor, TOPIC_IDS, topicOf } from '../data/pool'
 import { fictionalCallSign, parseCallSign } from './callsign'
 import {
-  DAILY_SCRAP, EVENT_LENGTH, EVENT_MAX_PER_DAY, EVENT_MIN_ANSWERS, EVENT_SCRAP_RIGHT, EVENT_SCRAP_WRONG, EVENT_WIN, EVENT_WIN_SCRAP, MORSE_DAILY_SCRAP, MORSE_PASS, SCRAP_CORRECT,
+  DAILY_SCRAP, EVENT_LENGTH, EVENT_MAX_PER_DAY, EVENT_MIN_ANSWERS, EVENT_SCRAP_RIGHT, EVENT_SCRAP_WRONG, EVENT_WIN, EVENT_WIN_SCRAP, MORSE_DAILY_SCRAP, MORSE_PASS, MORSE_ROUND, SCRAP_CORRECT,
 } from './config'
 import { advanceDaily, challengeFor, newDaily } from './daily'
 import { addDays } from './dates'
 import { eventQuestions, EVENTS, eventStrikes, newEventLog } from './events'
-import { CALL_SIGN_LEVEL, lettersAt, MORSE, MORSE_LEVELS, morseRound, morseTiming } from './morse'
-import { answerEvent, answerField, closeEvent, finishMorse, IDS_BY_SUBELEMENT, newSave, parseSave, setPool, startEvent, tick, type Save } from './save'
+import {
+  gradeMorse, KOCH_ORDER, MORSE, MORSE_WORDS, morseRound, morseTiming, newestLetters, newMorse, nextLesson, opensAt, practiceOpen, rhythm, soundsLike, spacedTiming, type MorseAnswer, type MorseState,
+} from './morse'
+import { answerEvent, answerField, closeEvent, finishMorse, IDS_BY_SUBELEMENT, newSave, parseSave, setPool, startEvent, teachMorse, tick, type Save } from './save'
 
 const today = '2026-12-31'
 const zero = () => 0
@@ -147,33 +149,102 @@ describe('wasteland events', () => {
 })
 
 describe('morse', () => {
-  it('covers every letter and digit once, with unique codes', () => {
-    expect([...lettersAt(CALL_SIGN_LEVEL)].sort().join('')).toBe('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+  const at = (taught: string, more: Partial<MorseState> = {}): MorseState => ({ ...newMorse(today), taught, ...more })
+  const answers = (sent: string[], wrong = 0): MorseAnswer[] => sent.map((s, i) => ({ sent: s, given: i < wrong ? '?' : s }))
+
+  it('teaches every letter and digit once, with unique codes', () => {
+    expect([...KOCH_ORDER].sort().join('')).toBe('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
     expect(new Set(Object.values(MORSE)).size).toBe(36)
   })
-  it('uses standard timing', () => {
+  it('uses standard timing, with longer pauses only between spaced characters', () => {
     // A (.-) then E (.): dot, gap 1, dash 3, gap 3, dot
-    expect(morseTiming('AE', 10)).toEqual([{ start: 0, length: 10 }, { start: 20, length: 30 }, { start: 80, length: 10 }])
+    expect(morseTiming('AE', 10)).toEqual([{ start: 0, length: 10, at: 0 }, { start: 20, length: 30, at: 0 }, { start: 80, length: 10, at: 1 }])
+    expect(morseTiming('A E', 10).at(-1)).toEqual({ start: 120, length: 10, at: 2 })
+    const spaced = spacedTiming('AE')
+    expect(spaced[1]).toEqual(morseTiming('AE')[1])
+    expect(spaced[2].start).toBeGreaterThan(morseTiming('AE')[2].start)
   })
-  it('only sends unlocked characters, never twice in a row', () => {
-    for (let level = 0; level < CALL_SIGN_LEVEL; level++) {
-      const r = morseRound(level, Math.random, 60)
-      expect(r.every((c, i) => lettersAt(level).includes(c) && c !== r[i - 1])).toBe(true)
-    }
+  it('says the sound the way operators do', () => {
+    expect(['K', 'A', 'N', 'E', 'S'].map(rhythm)).toEqual(['dah-di-dah', 'di-dah', 'dah-dit', 'dit', 'di-di-dit'])
   })
-  it('unlocks one level at a time and caps daily Scrap', () => {
+  it('starts with two letters, then adds one only after a good round', () => {
+    let save = teachMorse(newSave(today))
+    expect(save.morse).toMatchObject({ taught: 'KM', passed: false })
+    expect(teachMorse(save).morse.taught).toBe('KM')
+    const sent = morseRound(save.morse, 'letters', Math.random)
+    expect(finishMorse(save, 'letters', answers(sent, MORSE_ROUND - MORSE_PASS + 1), today).unlocked).toBe(false)
+    const r = finishMorse(save, 'letters', answers(sent, MORSE_ROUND - MORSE_PASS), today)
+    expect(r.unlocked).toBe(true)
+    save = teachMorse(r.save)
+    expect(save.morse).toMatchObject({ taught: 'KMU', passed: false })
+  })
+  it('reaches every character, and the last lesson has nothing after it', () => {
     let save = newSave(today)
-    expect(finishMorse(save, 0, MORSE_PASS - 1, today)).toMatchObject({ unlocked: false })
+    let lessons = 0
+    while (nextLesson(save.morse).length) {
+      const r = finishMorse(teachMorse(save), 'letters', answers(Array(MORSE_ROUND).fill('K')), today)
+      save = r.save
+      lessons++
+      expect(r.unlocked).toBe(nextLesson(save.morse).length > 0)
+    }
+    expect([lessons, save.morse.taught]).toEqual([35, KOCH_ORDER])
+  })
+  it('only ever quizzes on taught characters, and always on the newest', () => {
+    for (let n = 2; n <= KOCH_ORDER.length; n++) {
+      const m = at(KOCH_ORDER.slice(0, n))
+      for (const kind of ['letters', 'words', 'calls'] as const) {
+        if (!practiceOpen(m.taught)[kind]) continue
+        const r = morseRound(m, kind, Math.random)
+        expect(r).toHaveLength(MORSE_ROUND)
+        expect([...r.join('')].every((c) => m.taught.includes(c))).toBe(true)
+        if (kind === 'letters') expect(newestLetters(m.taught).every((c) => r.includes(c))).toBe(true)
+        if (kind === 'calls') expect(r.every((c) => parseCallSign(c) === c && c[0] === 'Q')).toBe(true)
+        if (kind === 'words') expect(new Set(r).size).toBe(MORSE_ROUND)
+      }
+    }
+    expect([opensAt('words'), opensAt('calls')]).toEqual([10, 23])
+    expect(practiceOpen('KMU')).toEqual({ letters: true, words: false, calls: false })
+    expect(practiceOpen(KOCH_ORDER)).toEqual({ letters: true, words: true, calls: true })
+    expect([...MORSE_WORDS.join('')].every((c) => c in MORSE)).toBe(true)
+  })
+  it('sends missed letters more often until they are copied again', () => {
+    const missed = gradeMorse(at('KMURES'), 'letters', Array(3).fill({ sent: 'R', given: 'K' }))
+    expect(missed.misses).toEqual({ R: 3 })
+    const count = (m: MorseState) => morseRound(m, 'letters', Math.random, 2000).filter((c) => c === 'R').length
+    expect(count(missed)).toBeGreaterThan(count(at('KMURES')) * 1.5)
+    expect(gradeMorse(missed, 'letters', Array(3).fill({ sent: 'R', given: 'R' })).misses).toEqual({})
+    // Words blame only the letters that were wrong, and never open a lesson.
+    expect(gradeMorse(at('KMURESNAPT', { passed: false }), 'words', [{ sent: 'RUST', given: 'RUSK' }, { sent: 'TENT', given: 'TEN' }])).toMatchObject({ misses: { T: 1 }, passed: false, copied: 0 })
+  })
+  it('finds the letters easiest to mix up', () => {
+    expect(soundsLike('U', 'KMURES')).toContain('S')
+    expect(soundsLike('M', 'KM')).toEqual(['K'])
+  })
+  it('caps daily Scrap and never touches exam progress', () => {
+    let save = teachMorse(newSave(today))
     let scrap = 0
-    for (let i = 0; i < 10; i++) {
-      const r = finishMorse(save, save.morse.level, 10, today)
+    for (let i = 0; i < 4; i++) {
+      const r = finishMorse(save, 'letters', answers(Array(10).fill('K')), today)
       scrap += r.scrap
       save = r.save
     }
-    expect(save.morse.level).toBe(MORSE_LEVELS.length - 1)
     expect(scrap).toBe(MORSE_DAILY_SCRAP)
-    expect(finishMorse(save, 0, 10, addDays(today, 1)).scrap).toBeGreaterThan(0)
+    expect(finishMorse(save, 'letters', answers(['K']), addDays(today, 1)).scrap).toBeGreaterThan(0)
     expect(save).toMatchObject({ xp: 0, cards: {}, days: {} })
+  })
+})
+
+describe('save version 6', () => {
+  const v5 = (level: number) => parseSave(JSON.stringify({ ...newSave(today), version: 5, scrap: 40, callSign: 'Q1ABC', morse: { level, copied: 17, scrapDate: today, scrapToday: 9 } }))
+  it('keeps the letters of passed Morse levels and everything else', () => {
+    const up = v5(1)
+    expect(up).toMatchObject({ version: 6, scrap: 40, callSign: 'Q1ABC' })
+    expect(up.morse).toEqual({ taught: 'ETANIM', passed: true, misses: {}, copied: 17, scrapDate: today, scrapToday: 9 })
+    expect(nextLesson(up.morse)).toEqual(['K'])
+    expect(nextLesson(v5(5).morse)).toEqual([])
+  })
+  it('starts at the first lesson if no level was passed', () => {
+    expect(nextLesson(v5(0).morse)).toEqual(['K', 'M'])
   })
 })
 
