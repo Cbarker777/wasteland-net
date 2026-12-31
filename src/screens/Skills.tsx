@@ -4,6 +4,7 @@ import { MINI_LENGTH } from '../game/config'
 import { IDS_BY_SUBELEMENT } from '../game/save'
 import { useGame } from '../store'
 import { Button, Panel, Segments } from '../ui/kit'
+import { ReadinessPanel } from '../ui/ReadinessPanel'
 import { pct } from '../ui/util'
 
 export function Skills() {
@@ -27,6 +28,7 @@ export function Skills() {
 
   return (
     <div className="grid gap-4">
+      <ReadinessPanel />
       <Panel title={`${POOLS[pool].name} skill trees`} right="Level 10 = every question in long-term review">
         <p className="mb-3 text-xs text-static">
           Drill to practice with feedback. Fight a mini boss for a {MINI_LENGTH}-question test on one sub-element with no feedback until the end.

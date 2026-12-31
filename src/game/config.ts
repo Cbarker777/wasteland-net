@@ -48,6 +48,25 @@ export const MINI_LENGTH = 10
 /** Same ratio as the real exams (26/35, 37/50). */
 export const MINI_PASS_RATIO = 0.74
 
+// ── Exam readiness (estimated chance of answering correctly today) ──
+/** Four choices, no idea. */
+export const READY_GUESS = 0.25
+/** Learning cards, by correct answers in a row (0 = just missed). */
+export const READY_LEARNING = [0.4, 0.6, 0.75]
+/** Medium-term cards, by on-time reviews passed. */
+export const READY_MEDIUM = [0.85, 0.9]
+export const READY_LONG = 0.95
+/** Days past a review date for a question to fade halfway back to a guess. */
+export const READY_FORGET_HALF_LIFE_DAYS = 60
+/** Seen questions in a pool it takes for results to count as much as "unseen = guess". */
+export const READY_POOL_PRIOR = 20
+/** Seen questions in a group it takes for its own results to count as much as the pool's. */
+export const READY_GROUP_PRIOR = 4
+/** The likely range leaves out this share of outcomes at each end. */
+export const READY_RANGE_TAIL = 0.1
+/** Weak question groups listed at once. */
+export const READY_WEAK_SHOWN = 5
+
 // ── Streaks and badges ──
 /** Answers in a day for it to count toward the study streak. */
 export const DAILY_GOAL = 10
