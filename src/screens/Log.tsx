@@ -28,6 +28,7 @@ import {
 } from '../game/config'
 import { miniPassMark } from '../game/boss'
 import { IDS_BY_POOL } from '../game/save'
+import { countDays } from '../game/text'
 import { longestStreak } from '../game/streak'
 import { isInstalled } from '../offline/register'
 import { today, useGame } from '../store'
@@ -101,7 +102,7 @@ export function Log() {
             </Fragment>
           ))}
           <dt className="text-sand-dim">Longest streak</dt>
-          <dd>{longestStreak(save.days)} days</dd>
+          <dd>{countDays(longestStreak(save.days))}</dd>
           <dt className="text-sand-dim">Boss battles</dt>
           <dd>{save.bossHistory.length}</dd>
           <dt className="text-sand-dim">Events beaten</dt>

@@ -6,7 +6,8 @@
  *        └───────────── any miss ────────────┴─────────────────────────────┘
  *
  * Learning cards are scheduled by answer count (`dueStep`), so a miss comes
- * back within 3–5 questions. Medium and long cards are scheduled by date.
+ * back within 3–5 questions: each miss reserves its own turn, and that turn
+ * beats any backlog. Medium and long cards are scheduled by date.
  */
 import {
   GRADUATE_STREAK,
@@ -44,7 +45,13 @@ export type Cards = Record<string, Card>
 
 export type Rng = () => number
 
-export type AnswerContext = { step: number; today: string; rng: Rng }
+export type AnswerContext = {
+  step: number
+  today: string
+  rng: Rng
+  /** Turns already reserved by other missed questions, so two never want the same one. */
+  taken?: ReadonlySet<number>
+}
 
 export type AnswerResult = {
   card: Card
@@ -58,6 +65,27 @@ export type AnswerResult = {
 
 export function randInt(rng: Rng, min: number, max: number): number {
   return min + Math.floor(rng() * (max - min + 1))
+}
+
+/** Turns after `step` that missed questions other than `id` have reserved. */
+export function reservedSteps(cards: Cards, step: number, id: string): Set<number> {
+  const taken = new Set<number>()
+  for (const [other, c] of Object.entries(cards)) {
+    if (other !== id && c.stage === 'learning' && c.missedPending && c.dueStep > step) taken.add(c.dueStep)
+  }
+  return taken
+}
+
+/**
+ * The turn a question missed at `step` comes back on. With one answer per step,
+ * only the last two misses can overlap this one, so a turn is always free.
+ */
+function missStep({ step, rng, taken }: AnswerContext): number {
+  const turns: number[] = []
+  for (let n = MISS_REQUEUE_MIN; n <= MISS_REQUEUE_MAX; n++) turns.push(step + n)
+  const free = turns.filter((t) => !taken?.has(t))
+  const from = free.length ? free : turns
+  return from[randInt(rng, 0, from.length - 1)]
 }
 
 export function longInterval(reviews: number): number {
@@ -84,7 +112,7 @@ export function applyAnswer(prev: Card | undefined, isCorrect: boolean, ctx: Ans
         stage: 'learning',
         streak: 0,
         reviews: 0,
-        dueStep: ctx.step + randInt(ctx.rng, MISS_REQUEUE_MIN, MISS_REQUEUE_MAX),
+        dueStep: missStep(ctx),
         missedPending: true,
       },
       graduated: null,
@@ -137,7 +165,8 @@ export type PickContext = {
 
 /**
  * Chooses the next question from `ids` (already filtered to the player's focus).
- * Priority: learning cards that are due → date-due reviews → a new question
+ * Priority: a miss whose turn is now → a miss whose turn just went by (an event
+ * can use it up) → other learning cards that are due → date-due reviews → a new question
  * (if the learning loop isn't full) → the soonest learning card → an early review.
  */
 export function pickNext(ids: readonly string[], cards: Cards, ctx: PickContext): Pick | null {
@@ -160,6 +189,13 @@ export function pickNext(ids: readonly string[], cards: Cards, ctx: PickContext)
 
   const byStep = (a: string, b: string) => cards[a].dueStep - cards[b].dueStep
   const byDate = (a: string, b: string) => (cards[a].dueDate < cards[b].dueDate ? -1 : cards[a].dueDate > cards[b].dueDate ? 1 : 0)
+
+  // Without this, a fresh miss would wait behind every older question that's due.
+  const missed = learning.filter((id) => cards[id].missedPending)
+  const promised =
+    missed.find((id) => cards[id].dueStep === ctx.step) ??
+    missed.filter((id) => cards[id].dueStep < ctx.step && cards[id].dueStep >= ctx.step - MISS_REQUEUE_MAX).sort(byStep)[0]
+  if (promised) return { id: promised, kind: 'learning' }
 
   const dueLearning = learning.filter((id) => cards[id].dueStep <= ctx.step).sort(byStep)
   if (dueLearning.length) return { id: dueLearning[0], kind: 'learning' }

@@ -2,6 +2,7 @@ import { POOLS } from '../data/pool'
 import { DAILY_GOAL, SUPPLIES_LOW } from '../game/config'
 import { eventFinished } from '../game/events'
 import { rankFor } from '../game/progression'
+import { countDays } from '../game/text'
 import { currentStreak } from '../game/streak'
 import { perks } from '../game/outpost'
 import { dailyDecay } from '../game/supplies'
@@ -46,35 +47,35 @@ export function StatusBar() {
             <span className="rounded-sm px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-signal uppercase ring-1 ring-signal-dim">{POOLS[save.pool].name}</span>
           </button>
 
-          <div className="grid w-full grid-cols-4 gap-3 sm:ml-auto sm:w-auto sm:max-w-2xl sm:flex-1 sm:gap-4">
+          <div className="grid w-full grid-cols-[auto_1fr_1fr_1fr] gap-3 sm:ml-auto sm:grid-cols-4 sm:w-auto sm:max-w-2xl sm:flex-1 sm:gap-4">
             <div>
               <div className="label truncate">
                 <span className="hidden sm:inline">Rank · </span>
                 {save.xp.toLocaleString()} XP
               </div>
-              <div className="truncate text-sm text-signal">{r.rank.name}</div>
+              <div className="text-xs leading-5 whitespace-nowrap text-signal sm:text-sm">{r.rank.name}</div>
               <Meter value={r.intoRank} max={r.rankSpan ?? 1} className="mt-1" />
             </div>
             <div>
               <div className="label truncate">
                 Supplies<span className="hidden sm:inline"> · −{dailyDecay(supplies, perks(save.outpost).decayMultiplier)}/day</span>
               </div>
-              <div className={`truncate text-sm ${supplies === 0 ? 'text-rust flicker' : low ? 'text-rust' : 'text-rad'}`}>
+              <div className={`truncate text-xs leading-5 sm:text-sm ${supplies === 0 ? 'text-rust flicker' : low ? 'text-rust' : 'text-rad'}`}>
                 {supplies === 0 ? 'LOW POWER' : supplies.toLocaleString()}
               </div>
               <Meter value={supplies} max={Math.max(200, supplies)} tone={supplies === 0 || low ? 'rust' : 'rad'} className="mt-1" />
             </div>
             <div>
               <div className="label">Scrap</div>
-              <div className="truncate text-sm text-sand">{save.scrap.toLocaleString()}</div>
+              <div className="truncate text-xs leading-5 text-sand sm:text-sm">{save.scrap.toLocaleString()}</div>
               <button onClick={() => go('outpost')} className="mt-1 block text-left text-[10px] tracking-wider text-signal-dim uppercase hover:text-signal">
                 Build ›
               </button>
             </div>
             <div>
               <div className="label">Streak</div>
-              <div className="text-sm text-sky">
-                {streak} day{streak === 1 ? '' : 's'}
+              <div className="text-xs leading-5 whitespace-nowrap text-sky sm:text-sm">
+                {countDays(streak)}
               </div>
               <Meter value={Math.min(todayCount, DAILY_GOAL)} max={DAILY_GOAL} tone="sky" className="mt-1" />
             </div>

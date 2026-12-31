@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAnswer, longInterval, pickNext, type Card, type Cards } from './srs'
+import { applyAnswer, longInterval, pickNext, reservedSteps, type Card, type Cards } from './srs'
 import { addDays } from './dates'
 import { MAX_ACTIVE_LEARNING } from './config'
 
@@ -113,6 +113,39 @@ describe('pickNext', () => {
   it('offers early reviews once everything is mastered and nothing is due', () => {
     const cards: Cards = { a: reviewCard(addDays(today, 9)), b: reviewCard(addDays(today, 4)) }
     expect(pickNext(['a', 'b'], cards, { step: 5, today, rng: lo })).toEqual({ id: 'b', kind: 'early' })
+  })
+
+  it.each([0, 15, 60])('brings every miss back in 3 to 5 questions with a backlog of %i', (backlog) => {
+    let seed = 7
+    const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    for (const missRate of [0.3, 0.6, 1]) {
+      const ids = Array.from({ length: 200 }, (_, i) => `q${i}`)
+      const start = 500
+      const cards: Cards = {}
+      // Half long overdue, half dumped at once by a failed boss battle.
+      for (let i = 0; i < backlog; i++) cards[ids[i]] = learningCard(i % 2 ? start : i)
+      const missedAt = new Map<string, number>()
+      let lastId: string | null = null
+      for (let step = start + 1; step <= start + 600; step++) {
+        const id: string = pickNext(ids, cards, { step, today, rng, lastId })!.id
+        if (missedAt.has(id)) {
+          const wait = step - missedAt.get(id)!
+          expect(wait).toBeGreaterThanOrEqual(3)
+          expect(wait).toBeLessThanOrEqual(5)
+          missedAt.delete(id)
+        }
+        const correct = rng() >= missRate
+        cards[id] = applyAnswer(cards[id], correct, { step, today, rng, taken: reservedSteps(cards, step, id) }).card
+        if (!correct) missedAt.set(id, step)
+        for (const s of missedAt.values()) expect(step - s).toBeLessThan(6)
+        lastId = id
+      }
+    }
+  })
+
+  it('serves a miss whose turn an event used up before the old backlog', () => {
+    const cards: Cards = { old: learningCard(2), late: learningCard(48) }
+    expect(pickNext(['old', 'late', 'c'], cards, { step: 50, today, rng: lo })!.id).toBe('late')
   })
 
   it('returns null for an empty set', () => {

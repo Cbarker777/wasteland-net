@@ -4,6 +4,7 @@ import { perks, structuresBuilt, STRUCTURES } from '../game/outpost'
 import { rankFor, RANKS, skillBreakdown, SKILL_MAX_LEVEL } from '../game/progression'
 import { bestBoss, IDS_BY_POOL, IDS_BY_SUBELEMENT } from '../game/save'
 import { dueCount } from '../game/srs'
+import { countDays } from '../game/text'
 import { currentStreak } from '../game/streak'
 import { dailyDecay, daysOfSupplies } from '../game/supplies'
 import { today, useGame } from '../store'
@@ -84,7 +85,7 @@ export function Base() {
           <>
             <div className="text-3xl font-bold text-rad glow-rad">{save.supplies.amount.toLocaleString()}</div>
             <p className="mt-1 text-sm text-sand-dim">
-              Losing {dailyDecay(save.supplies.amount, decayMul)} per day. Lasts about {daysOfSupplies(save.supplies.amount, decayMul)} days without study.
+              Losing {dailyDecay(save.supplies.amount, decayMul)} per day. Lasts about {countDays(daysOfSupplies(save.supplies.amount, decayMul))} without study.
             </p>
           </>
         )}

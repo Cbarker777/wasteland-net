@@ -33,7 +33,7 @@ import { clampWpm, type KeySettings } from './keyer'
 import { gradeMorse, morseFromLevels, morseScrap, newMorse, nextLesson, sentRight, teachNext, type MorseAnswer, type MorseKind, type MorseState, type SendTry } from './morse'
 import { emptyOutpost, nextCost, perks, structuresBuilt, structuresMaxed, type Outpost, type Perks, type StructureId } from './outpost'
 import { rankFor, skillBreakdown, SKILL_MAX_LEVEL, type Rank } from './progression'
-import { applyAnswer, type AnswerResult, type Cards, type Rng } from './srs'
+import { applyAnswer, reservedSteps, type AnswerResult, type Cards, type Rng } from './srs'
 import { longestStreak, type DayLog } from './streak'
 import { decaySupplies, gainSupplies, initialSupplies, survivorDays, type Supplies } from './supplies'
 
@@ -192,7 +192,7 @@ export function answerStudy(save: Save, id: string, choice: number, today: strin
   if (!q) throw new Error(`Unknown question ${id}`)
   const step = save.step + 1
   const correct = choice === q.correct
-  const r = applyAnswer(save.cards[id], correct, { step, today, rng })
+  const r = applyAnswer(save.cards[id], correct, { step, today, rng, taken: reservedSteps(save.cards, step, id) })
   const p = perks(save.outpost)
 
   const reward = correct ? rewardFor(r, p) : { xp: 0, supplies: 0, recovery: 0, scrap: 0 }

@@ -1,4 +1,5 @@
 import { displayId, POOL_ORDER, POOLS, skillInfo, type PoolId, type SubelementId } from '../data/pool'
+import { withArticle } from './text'
 import { STREAK_BADGES, SURVIVOR_DAYS } from './config'
 import { STRUCTURES } from './outpost'
 
@@ -49,7 +50,7 @@ export const BADGES: Badge[] = [
         kind: 'boss-pass',
         pool,
         name: BOSS_NAMES[pool].pass,
-        description: `Pass a ${p.name} boss battle (${p.passMark} of ${p.examLength} or better).`,
+        description: `Pass ${withArticle(p.name)} boss battle (${p.passMark} of ${p.examLength} or better).`,
         glyph: 'PASS',
       },
       {
