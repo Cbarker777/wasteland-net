@@ -7,6 +7,7 @@ import {
 import { advanceDaily, challengeFor, newDaily } from './daily'
 import { addDays } from './dates'
 import { eventQuestions, EVENTS, eventStrikes, newEventLog } from './events'
+import { newKeySettings } from './keyer'
 import {
   gradeMorse, KOCH_ORDER, MORSE, MORSE_WORDS, morseRound, morseTiming, newestLetters, newMorse, nextLesson, opensAt, practiceOpen, rhythm, soundsLike, spacedTiming, type MorseAnswer, type MorseState,
 } from './morse'
@@ -238,8 +239,8 @@ describe('save version 6', () => {
   const v5 = (level: number) => parseSave(JSON.stringify({ ...newSave(today), version: 5, scrap: 40, callSign: 'Q1ABC', morse: { level, copied: 17, scrapDate: today, scrapToday: 9 } }))
   it('keeps the letters of passed Morse levels and everything else', () => {
     const up = v5(1)
-    expect(up).toMatchObject({ version: 6, scrap: 40, callSign: 'Q1ABC' })
-    expect(up.morse).toEqual({ taught: 'ETANIM', passed: true, misses: {}, copied: 17, scrapDate: today, scrapToday: 9 })
+    expect(up).toMatchObject({ version: 7, scrap: 40, callSign: 'Q1ABC' })
+    expect(up.morse).toEqual({ taught: 'ETANIM', passed: true, misses: {}, copied: 17, sent: 0, key: newKeySettings(), scrapDate: today, scrapToday: 9 })
     expect(nextLesson(up.morse)).toEqual(['K'])
     expect(nextLesson(v5(5).morse)).toEqual([])
   })

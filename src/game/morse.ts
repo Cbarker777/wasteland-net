@@ -4,6 +4,7 @@
  */
 import { shuffle } from './boss'
 import { MORSE_CALLS_DIGITS, MORSE_DAILY_SCRAP, MORSE_DOT_MS, MORSE_LETTER_GAP, MORSE_MISS_CAP, MORSE_NEW_SHARE, MORSE_PASS, MORSE_ROUND, MORSE_SCRAP, MORSE_WORDS_MIN } from './config'
+import { newKeySettings, type KeySettings } from './keyer'
 import type { Rng } from './srs'
 
 export const MORSE: Record<string, string> = {
@@ -31,14 +32,20 @@ export type MorseState = {
   misses: Record<string, number>
   /** Signals copied correctly, all time. */
   copied: number
+  /** Signals sent correctly on a key, all time. */
+  sent: number
+  key: KeySettings
   scrapDate: string
   scrapToday: number
 }
 
 export type MorseKind = 'letters' | 'words' | 'calls'
 export type MorseAnswer = { sent: string; given: string }
+/** One try at sending `target`, and how it decoded. */
+export type SendTry = { target: string; sent: string }
+export const sentRight = (tries: SendTry[]) => tries.filter((t) => t.target === t.sent).length
 
-export const newMorse = (today: string): MorseState => ({ taught: '', passed: true, misses: {}, copied: 0, scrapDate: today, scrapToday: 0 })
+export const newMorse = (today: string): MorseState => ({ taught: '', passed: true, misses: {}, copied: 0, sent: 0, key: newKeySettings(), scrapDate: today, scrapToday: 0 })
 
 /** Save v5 had levels of several letters each. Only levels that were passed count as taught. */
 const OLD_LEVELS = ['ETANIM', 'SODRUK', 'GWLHPF', 'BCJQVXYZ', '0123456789']

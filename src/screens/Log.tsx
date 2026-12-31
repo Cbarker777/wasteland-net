@@ -112,6 +112,8 @@ export function Log() {
           <dd>{save.daily.completed}</dd>
           <dt className="text-sand-dim">Morse copied</dt>
           <dd>{save.morse.copied.toLocaleString()}</dd>
+          <dt className="text-sand-dim">Morse sent</dt>
+          <dd>{save.morse.sent.toLocaleString()}</dd>
           <dt className="text-sand-dim">On the air since</dt>
           <dd>{save.createdAt}</dd>
         </dl>
@@ -198,7 +200,7 @@ export function Log() {
           </Rule>
           <Rule title="Morse lessons">
             Two letters to start, then one more each time you copy {MORSE_PASS} of {MORSE_ROUND}. Every new sound is played for you before it's quizzed. Pays up to{' '}
-            {MORSE_DAILY_SCRAP} Scrap a day.
+            {MORSE_DAILY_SCRAP} Scrap a day, listening and sending together. To send, use a key adapter that acts as the two Ctrl keys, or the Ctrl keys themselves.
           </Rule>
           <Rule title="Boss battle">
             One question from each question group, matching the real exam:{' '}

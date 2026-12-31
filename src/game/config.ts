@@ -108,6 +108,17 @@ export const MORSE_DOT_MS = 65
 export const MORSE_LETTER_GAP = 10
 export const MORSE_TONE_HZ = 600
 
+// ── Morse key ──
+export const KEY_MIN_WPM = 5
+export const KEY_MAX_WPM = 35
+export const KEY_DEFAULT_WPM = 13
+/** Dots of silence that end a character: halfway between 1 (inside one) and 3 (between two). */
+export const KEY_CHAR_GAP = 2
+/** The same when only one character is wanted, so a slow hand isn't cut off. */
+export const KEY_LONE_CHAR_GAP = 4
+/** Dots of silence that end a word (standard is 7). */
+export const KEY_WORD_GAP = 6
+
 // ── Streaks and badges ──
 /** Answers in a day for it to count toward the study streak. */
 export const DAILY_GOAL = 10

@@ -37,6 +37,8 @@ runtime network calls, except optional self-hosted Umami analytics (see below).
 - **Study answers go through `answerField`** (`src/game/save.ts`): the answer, then the daily transmission,
   then maybe an event. Event answers go through `answerEvent`. Morse never touches cards, XP, or streaks,
   and only quizzes on characters already taught (`taught` in `src/game/morse.ts`).
+- **Morse key timing lives in `src/game/keyer.ts`**, where every input carries its own time. `src/ui/useKeyer.ts`
+  only feeds it key events and timers. It must release everything on blur, and a cut-off character is never scored.
 - **The call sign is typed by the player.** Never send it to analytics. Suggested ones must start with Q,
   a prefix no real station is issued.
 - Save format changes: bump `SAVE_VERSION` in `src/game/save.ts` and add a zustand `migrate`.

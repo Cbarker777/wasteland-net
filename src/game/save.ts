@@ -29,14 +29,15 @@ import {
 } from './config'
 import { advanceDaily, newDaily, type DailyState } from './daily'
 import { eventFinished, eventQuestions, EVENTS, eventStrikes, newEventLog, type ActiveEvent, type EventLog } from './events'
-import { gradeMorse, morseFromLevels, morseScrap, newMorse, nextLesson, teachNext, type MorseAnswer, type MorseKind, type MorseState } from './morse'
+import { clampWpm, type KeySettings } from './keyer'
+import { gradeMorse, morseFromLevels, morseScrap, newMorse, nextLesson, sentRight, teachNext, type MorseAnswer, type MorseKind, type MorseState, type SendTry } from './morse'
 import { emptyOutpost, nextCost, perks, structuresBuilt, structuresMaxed, type Outpost, type Perks, type StructureId } from './outpost'
 import { rankFor, skillBreakdown, SKILL_MAX_LEVEL, type Rank } from './progression'
 import { applyAnswer, type AnswerResult, type Cards, type Rng } from './srs'
 import { longestStreak, type DayLog } from './streak'
 import { decaySupplies, gainSupplies, initialSupplies, survivorDays, type Supplies } from './supplies'
 
-export const SAVE_VERSION = 6
+export const SAVE_VERSION = 7
 export const DEFAULT_POOL: PoolId = 'extra'
 
 export type BossRecord = {
@@ -327,6 +328,20 @@ export function finishMorse(save: Save, kind: MorseKind, answers: MorseAnswer[],
   return { save: { ...save, scrap: save.scrap + scrap, morse }, scrap, unlocked: graded.passed && !m.passed && nextLesson(graded).length > 0 }
 }
 
+/** Banks a finished sending round. Shares the daily Scrap limit with listening, and leaves lessons alone. */
+export function finishSending(save: Save, tries: SendTry[], today: string): { save: Save; scrap: number } {
+  const m = save.morse
+  const right = sentRight(tries)
+  const scrap = morseScrap(m, right, today)
+  const morse = { ...m, sent: m.sent + right, scrapDate: today, scrapToday: (m.scrapDate === today ? m.scrapToday : 0) + scrap }
+  return { save: { ...save, scrap: save.scrap + scrap, morse }, scrap }
+}
+
+export function setKey(save: Save, key: Partial<KeySettings>): Save {
+  const next = { ...save.morse.key, ...key }
+  return { ...save, morse: { ...save.morse, key: { ...next, wpm: clampWpm(next.wpm) } } }
+}
+
 /** Starts a boss battle on the save's current pool. */
 export function startBoss(save: Save, today: string, rng: Rng): Save {
   const ids = buildExam(POOLS[save.pool], rng)
@@ -453,6 +468,7 @@ export function build(save: Save, id: StructureId, today: string): BuildResult {
  * v3 → v4: adds mini boss records.
  * v4 → v5: adds the call sign, daily transmission, events, and Morse practice.
  * v5 → v6: Morse levels become a list of taught letters.
+ * v6 → v7: adds Morse key settings and the sent count.
  */
 export function migrateSave(data: unknown): Save {
   let s = data as Record<string, unknown> & Partial<Save>
@@ -477,6 +493,9 @@ export function migrateSave(data: unknown): Save {
   }
   if ((s.version as number) === 5) {
     s = { ...s, version: SAVE_VERSION, morse: morseFromLevels(s.morse as never) }
+  }
+  if ((s.version as number) === 6) {
+    s = { ...s, version: SAVE_VERSION, morse: { ...newMorse(s.morse!.scrapDate), ...s.morse! } }
   }
   return s as Save
 }

@@ -9,7 +9,8 @@ import { trackEvent } from './analytics'
 import { displayId, poolOf, QUESTIONS_BY_ID } from './data/pool'
 import { DAILY_GOAL } from './game/config'
 import { EVENTS_BY_ID } from './game/events'
-import type { MorseAnswer, MorseKind } from './game/morse'
+import type { KeySettings } from './game/keyer'
+import { sentRight, type MorseAnswer, type MorseKind, type SendTry } from './game/morse'
 import * as game from './game/save'
 
 export type Screen = 'base' | 'outpost' | 'study' | 'boss' | 'skills' | 'badges' | 'log' | 'event' | 'morse'
@@ -32,6 +33,8 @@ type State = {
   closeEvent: () => void
   teachMorse: () => void
   finishMorse: (kind: MorseKind, answers: MorseAnswer[]) => { scrap: number; unlocked: boolean }
+  setKey: (key: Partial<KeySettings>) => void
+  finishSending: (kind: MorseKind, tries: SendTry[]) => { scrap: number }
   startBoss: () => void
   startMiniBoss: (subelement: SubelementId) => void
   answerBoss: (index: number, choice: number | null) => void
@@ -108,6 +111,14 @@ export const useGame = create<State>()(
       },
       closeEvent: () => set((s) => ({ save: game.closeEvent(s.save) })),
       teachMorse: () => set((s) => ({ save: game.teachMorse(s.save) })),
+      setKey: (key) => set((s) => ({ save: game.setKey(s.save, key) })),
+      finishSending: (kind, tries) => {
+        const { save, scrap } = game.finishSending(get().save, tries, today())
+        const { mode, wpm } = save.morse.key
+        trackEvent('morse-send', { kind, mode, wpm, letters: save.morse.taught.length, score: sentRight(tries) })
+        set({ save })
+        return { scrap }
+      },
       finishMorse: (kind, answers) => {
         const { save, scrap, unlocked } = game.finishMorse(get().save, kind, answers, today())
         trackEvent('morse-round', { kind, letters: save.morse.taught.length, score: answers.filter((a) => a.sent === a.given).length })

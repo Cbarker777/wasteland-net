@@ -4,9 +4,10 @@ import { KOCH_ORDER, morseRound, newestLetters, nextLesson, opensAt, practiceOpe
 import { useGame } from '../store'
 import { Button, Meter, Panel } from '../ui/kit'
 import { playMorse } from '../ui/morseAudio'
+import { MorseSend } from './MorseSend'
 
 type Round = { kind: MorseKind; signals: string[]; answers: MorseAnswer[]; showing: boolean; result: { scrap: number; unlocked: boolean } | null }
-type View = { at: 'home' } | { at: 'meet'; letters: string[]; index: number } | { at: 'compare'; letters: string[] } | { at: 'round'; round: Round }
+type View = { at: 'home' } | { at: 'meet'; letters: string[]; index: number } | { at: 'compare'; letters: string[] } | { at: 'round'; round: Round } | { at: 'send' }
 
 const KIND_NAME: Record<MorseKind, string> = { letters: 'Practice', words: 'Words', calls: 'Call signs' }
 const ALL = [...KOCH_ORDER].sort((a, b) => Number(a <= '9') - Number(b <= '9') || a.localeCompare(b))
@@ -155,6 +156,8 @@ export function Morse() {
         </div>
       </Panel>
     )
+  } else if (view.at === 'send') {
+    body = <MorseSend onLeave={home} />
   } else if (round && !round.result) {
     const letters = round.kind === 'letters'
     const given = round.showing ? round.answers.at(-1)!.given : null
@@ -261,6 +264,14 @@ export function Morse() {
             )}
             {open.words && <Button onClick={() => start('words')}>Words</Button>}
             {open.calls && <Button onClick={() => start('calls')}>Call signs</Button>}
+            <Button
+              onClick={() => {
+                stop.current()
+                setView({ at: 'send' })
+              }}
+            >
+              Send with a key
+            </Button>
           </div>
           <p className="mt-4 text-xs text-static">
             {!open.words ? `Whole words open at about ${opensAt('words')} learned, call signs at about ${opensAt('calls')}. ` : !open.calls ? `Call signs open at about ${opensAt('calls')} learned. ` : ''}
