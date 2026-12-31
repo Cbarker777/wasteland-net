@@ -4,7 +4,7 @@
  *
  * XP, rank, Supplies, Scrap, the outpost, and streaks belong to the survivor
  * and are shared across pools. Skills, boss battles, and mastery badges belong
- * to one pool. Question ids are unique across pools (T…, G…, E…), so one
+ * to one pool. Question ids are unique across pools (T…, G…, 27:G…, E…), so one
  * `cards` map holds them all.
  */
 import { ALL_SUBELEMENTS, POOL_ORDER, POOLS, QUESTIONS_BY_ID, type PoolId, type SubelementId } from '../data/pool'

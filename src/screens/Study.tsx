@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { poolOf, POOLS, QUESTIONS_BY_ID, skillInfo, subelementIds } from '../data/pool'
+import { displayId, poolOf, POOLS, QUESTIONS_BY_ID, skillInfo, subelementIds } from '../data/pool'
 import { GRADUATE_STREAK, MISS_REQUEUE_MAX, MISS_REQUEUE_MIN } from '../game/config'
 import { skillBreakdown } from '../game/progression'
 import { IDS_BY_POOL, IDS_BY_SUBELEMENT, type AnswerOutcome } from '../game/save'
@@ -79,7 +79,7 @@ export function Study() {
           <option value="all">All {POOLS[pool].name} sub-elements</option>
           {subelementIds(pool).map((se) => (
             <option key={se} value={se}>
-              {se} · {skillInfo(se).label} (Lv {skillBreakdown(IDS_BY_SUBELEMENT[se], cards).level})
+              {displayId(se)} · {skillInfo(se).label} (Lv {skillBreakdown(IDS_BY_SUBELEMENT[se], cards).level})
             </option>
           ))}
         </select>

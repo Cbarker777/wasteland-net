@@ -3,6 +3,7 @@
  "name": "General",
  "element": 3,
  "version": "2023-2027 General pool, 6th errata (Feb 4, 2026)",
+ "validFrom": "2023-07-01",
  "validThrough": "2027-06-30",
  "examLength": 35,
  "passMark": 26,

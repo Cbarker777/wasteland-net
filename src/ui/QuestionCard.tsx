@@ -1,4 +1,4 @@
-import { figureSrc, skillInfo, type Question } from '../data/pool'
+import { displayId, figureCrop, figureSrc, skillInfo, type Question } from '../data/pool'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -22,7 +22,7 @@ export function QuestionCard({
   return (
     <article>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="rounded-sm bg-panel-2 px-2 py-0.5 text-xs text-signal ring-1 ring-line">{q.id}</span>
+        <span className="rounded-sm bg-panel-2 px-2 py-0.5 text-xs text-signal ring-1 ring-line">{displayId(q.id)}</span>
         <span className="label">{skillInfo(q.subelement).label}</span>
         {q.refs && <span className="label !text-static">§ {q.refs}</span>}
         {tag && <span className="ml-auto">{tag}</span>}
@@ -32,7 +32,7 @@ export function QuestionCard({
 
       {q.figure && (
         <figure className="mb-5 rounded-sm bg-[#f4efe4] p-3">
-          <img src={figureSrc(q)} alt={`Figure ${q.figure} from the question pool`} className="mx-auto max-h-80 w-auto" />
+          <FigureImage q={q} />
         </figure>
       )}
 
@@ -65,5 +65,22 @@ export function QuestionCard({
         })}
       </ol>
     </article>
+  )
+}
+
+function FigureImage({ q }: { q: Question }) {
+  const alt = `Figure ${q.figure} from the question pool`
+  const c = figureCrop(q)
+  if (!c) return <img src={figureSrc(q)} alt={alt} className="mx-auto max-h-80 w-auto" />
+  // Same 20rem height cap as max-h-80, with the image scaled so only the crop shows.
+  return (
+    <div className="relative mx-auto overflow-hidden" style={{ aspectRatio: `${c.width} / ${c.height}`, maxWidth: `${(20 * c.width) / c.height}rem` }}>
+      <img
+        src={figureSrc(q)}
+        alt={alt}
+        className="absolute max-w-none"
+        style={{ width: `${(c.imageWidth / c.width) * 100}%`, left: `${(-c.x / c.width) * 100}%`, top: `${(-c.y / c.height) * 100}%` }}
+      />
+    </div>
   )
 }

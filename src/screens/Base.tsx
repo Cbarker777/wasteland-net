@@ -1,4 +1,4 @@
-import { POOL_ORDER, POOLS, skillInfo, subelementIds, type PoolId } from '../data/pool'
+import { displayId, POOL_ORDER, POOLS, skillInfo, subelementIds, type PoolId } from '../data/pool'
 import { DAILY_GOAL } from '../game/config'
 import { perks, structuresBuilt, STRUCTURES } from '../game/outpost'
 import { rankFor, RANKS, skillBreakdown, SKILL_MAX_LEVEL } from '../game/progression'
@@ -113,7 +113,7 @@ export function Base() {
                 <button onClick={() => go('study', s.se)} className="group w-full text-left">
                   <div className="mb-1 flex justify-between text-xs">
                     <span className="group-hover:text-signal">
-                      {s.se} · {skillInfo(s.se).label}
+                      {displayId(s.se)} · {skillInfo(s.se).label}
                     </span>
                     <span className="text-sand-dim">Lv {s.level}</span>
                   </div>
@@ -158,6 +158,9 @@ export function Base() {
   )
 }
 
+/** "2027-07-01" → "Jul 1, 2027" */
+const examDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
+
 function PoolSelector() {
   const save = useGame((s) => s.save)
   const setPool = useGame((s) => s.setPool)
@@ -165,7 +168,7 @@ function PoolSelector() {
   return (
     <section className="md:col-span-5" aria-label="Question pool">
       <div className="label mb-2">Question pool: study, skills, and boss battles use the one you pick</div>
-      <div className="grid gap-3 sm:grid-cols-3" role="radiogroup">
+      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup">
         {POOL_ORDER.map((id: PoolId) => {
           const p = POOLS[id]
           const ids = IDS_BY_POOL[id]
@@ -186,6 +189,9 @@ function PoolSelector() {
               </div>
               <div className="mt-1 text-xs text-sand-dim">
                 Element {p.element} · {ids.length} questions · exam {p.examLength}, pass {p.passMark}
+              </div>
+              <div className="text-xs text-sand-dim">
+                For exams {examDate(p.validFrom)} – {examDate(p.validThrough)}
               </div>
               <div className="mt-3 flex items-center gap-3">
                 <Meter value={b.mastery * 100} max={100} tone={selected ? 'signal' : 'static'} className="flex-1" />

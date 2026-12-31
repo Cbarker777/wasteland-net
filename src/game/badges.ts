@@ -1,4 +1,4 @@
-import { POOL_ORDER, POOLS, skillInfo, type PoolId, type SubelementId } from '../data/pool'
+import { displayId, POOL_ORDER, POOLS, skillInfo, type PoolId, type SubelementId } from '../data/pool'
 import { STREAK_BADGES, SURVIVOR_DAYS } from './config'
 import { STRUCTURES } from './outpost'
 
@@ -25,6 +25,7 @@ const bossId = (pool: PoolId, kind: 'pass' | 'perfect') => (pool === 'extra' ? `
 const BOSS_NAMES: Record<PoolId, { pass: string; perfect: string }> = {
   technician: { pass: 'First Contact', perfect: 'Five by Five' },
   general: { pass: 'Gatekeeper Down', perfect: 'Clean Copy' },
+  'general-2027': { pass: 'New Gate, Same Fate', perfect: 'Full Quieting' },
   extra: { pass: 'Examiner Down', perfect: 'Flawless Transmission' },
 }
 
@@ -64,8 +65,8 @@ export const BADGES: Badge[] = [
         kind: 'mastery',
         pool,
         name: skillInfo(se.id).badge,
-        description: `Max out ${p.name} ${skillInfo(se.id).label}: every ${se.id} question in long-term review.`,
-        glyph: se.id,
+        description: `Max out ${p.name} ${skillInfo(se.id).label}: every ${displayId(se.id)} question in long-term review.`,
+        glyph: displayId(se.id),
         subelement: se.id,
       })),
     ]

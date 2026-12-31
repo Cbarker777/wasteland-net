@@ -4,16 +4,17 @@ A gamified study tool for the FCC **Technician** (Element 2), **General** (Eleme
 
 - **Official question pools.** Pick one on the Base screen and study, skills, and boss battles all use it:
   - **Technician:** all 409 questions from the NCVEC 2026–2030 pool, including the Feb 19, 2026 errata.
-  - **General:** all 423 active questions from the NCVEC 2023–2027 pool, current through the 6th errata (Feb 4, 2026).
+  - **General:** all 423 active questions from the NCVEC 2023–2027 pool, current through the 6th errata (Feb 4, 2026). For exams through June 30, 2027.
+  - **General 2027:** all 415 questions from the NCVEC 2027–2031 pool, released Dec 23, 2026. For exams from July 1, 2027. Progress is separate from the current General pool.
   - **Extra:** all 599 active questions from the NCVEC 2024–2028 pool, current through the 4th errata (Feb 4, 2026).
 
-  All three include their pools' diagrams. XP, rank, Supplies, and streaks are shared across pools.
+  All four include their pools' diagrams. XP, rank, Supplies, and streaks are shared across pools.
 - **Spaced repetition.** Missed questions come back within 3–5 questions. Three correct in a row moves a question to the medium-term pool. Continued success moves it to a long-term pool that still resurfaces now and then.
 - **Survivor rank.** XP from correct answers moves you through Scavenger → Signal Runner → Relay Keeper → Net Control → Wasteland Elmer.
 - **Ten skill trees per pool.** Each sub-element (T1–T0, G1–G0, or E1–E0) levels up on its own. The Skills screen shows your strengths and weak spots.
 - **Supplies.** They decay a little every day. Correct answers restock them, and fixing a question you missed pays a bonus. Wrong answers never cost anything. Running out puts the radio in a low-power state until you study again. It is never game over.
 - **Outpost.** Correct answers also bring back Scrap, a building material that never decays. Spend it to build and upgrade six structures (Radio Tower, Water Purifier, Greenhouse, Field Clinic, Solar Array, Signal Bunker). Each one changes the outpost scene and adds a small Supplies or Scrap perk. None of them make questions easier.
-- **Boss battle.** A simulated exam that draws one question from each group, matching the real sub-element distribution. Technician and General are 35 questions (26 to pass), Extra is 50 (37 to pass).
+- **Boss battle.** A simulated exam that draws one question from each group, matching the real sub-element distribution. Technician and both General pools are 35 questions (26 to pass), Extra is 50 (37 to pass).
 - **Mini bosses.** A 10-question test on one sub-element, spread evenly across its question groups, with no feedback until the end. 8 of 10 passes (the real exams' 74%). Start one from the Skills screen. Results show per question group and never count toward full boss badges or skill mastery.
 - **Badges.** Study streaks (7/30/100 days), building and maxing the outpost, passing and perfect boss battles and sub-element mastery for each pool, and a survivor badge for 30 straight days with Supplies above zero.
 
@@ -85,6 +86,6 @@ NCVEC publishes the pools and their errata at <https://www.ncvec.org/index.php/a
 3. Run `npm run ingest:pool`. It validates every question, group, and figure and fails loudly if anything is off.
 4. Run `npm test` and commit.
 
-The General pool expires June 30, 2027, Extra on June 30, 2028, and Technician on June 30, 2030. A new pool may change its figures, so check each pool's `figures` list in the ingest script against the new diagrams.
+The current General pool expires June 30, 2027 (General 2027 replaces it and runs to June 30, 2031), Extra on June 30, 2028, and Technician on June 30, 2030. A new pool may change its figures, so check each pool's `figures` list in the ingest script against the new diagrams.
 
 Question pool text is public domain, published by the NCVEC Question Pool Committee.

@@ -3,6 +3,7 @@
  "name": "Technician",
  "element": 2,
  "version": "2026-2030 Technician pool, errata (Feb 19, 2026)",
+ "validFrom": "2026-07-01",
  "validThrough": "2030-06-30",
  "examLength": 35,
  "passMark": 26,

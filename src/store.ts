@@ -6,7 +6,7 @@ import { dateKey } from './game/dates'
 import type { StructureId } from './game/outpost'
 import type { Rank } from './game/progression'
 import { trackEvent } from './analytics'
-import { poolOf } from './data/pool'
+import { displayId, poolOf, QUESTIONS_BY_ID } from './data/pool'
 import { DAILY_GOAL } from './game/config'
 import * as game from './game/save'
 
@@ -67,7 +67,7 @@ export const useGame = create<State>()(
       },
       answerStudy: (id, choice) => {
         const r = game.answerStudy(get().save, id, choice, today(), Math.random)
-        trackEvent('answer', { pool: poolOf(id), subelement: id.slice(0, 2), correct: r.outcome.correct })
+        trackEvent('answer', { pool: poolOf(id), subelement: displayId(QUESTIONS_BY_ID.get(id)!.subelement), correct: r.outcome.correct })
         if (r.save.days[today()] === DAILY_GOAL) trackEvent('daily-goal')
         if (r.outcome.graduated) trackEvent('graduate', { pool: poolOf(id), to: r.outcome.graduated })
         set((s) => ({ save: r.save, toasts: [...s.toasts, ...toastsFor(r.outcome.earned, r.outcome.rankUp)] }))
@@ -82,7 +82,7 @@ export const useGame = create<State>()(
         const o = r.outcome
         trackEvent(o.subelement ? 'mini-boss' : 'boss-battle', {
           pool: o.pool,
-          ...(o.subelement ? { subelement: o.subelement } : {}),
+          ...(o.subelement ? { subelement: displayId(o.subelement) } : {}),
           score: o.score.correct,
           total: o.score.total,
           passed: o.score.passed,

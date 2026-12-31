@@ -1,4 +1,4 @@
-import { POOLS, skillInfo, subelementIds } from '../data/pool'
+import { displayId, POOLS, skillInfo, subelementIds } from '../data/pool'
 import { skillBreakdown, SKILL_MAX_LEVEL } from '../game/progression'
 import { MINI_LENGTH } from '../game/config'
 import { IDS_BY_SUBELEMENT } from '../game/save'
@@ -45,7 +45,7 @@ export function Skills() {
               <li key={r.se} className="grid gap-2 md:grid-cols-[minmax(0,16rem)_1fr_auto] md:items-center md:gap-5">
                 <div>
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-signal">{r.se}</span>
+                    <span className="text-signal">{displayId(r.se)}</span>
                     <span className="text-sm">{skillInfo(r.se).label}</span>
                     {weak && <span className="label whitespace-nowrap !text-rust">Weak spot</span>}
                     {r.level === SKILL_MAX_LEVEL && <span className="label !text-rad">Maxed</span>}

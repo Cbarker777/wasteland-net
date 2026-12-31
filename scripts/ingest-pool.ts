@@ -5,6 +5,7 @@
  * Sources:
  *   https://www.ncvec.org/index.php/2026-2030-technician-question-pool
  *   https://www.ncvec.org/index.php/2023-2027-general-question-pool-release
+ *   https://www.ncvec.org/index.php/2027-2031-general-pool-and-syllabus
  *   https://www.ncvec.org/index.php/2024-2028-extra-class-question-pool-release
  * Each .docx already has every errata applied (withdrawn questions are marked
  * "Question Deleted"), so this script transcribes it verbatim — it never
@@ -19,14 +20,15 @@ import { unzipSync, strFromU8 } from 'fflate'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 type PoolSource = {
-  id: 'technician' | 'general' | 'extra'
+  id: 'technician' | 'general' | 'general-2027' | 'extra'
   /** Question-id prefix. */
   letter: 'T' | 'G' | 'E'
   name: string
   element: number
   docx: string
   version: string
-  /** Active dates of this pool, for the "update the pool" reminder. */
+  /** Exam dates this pool is used for. */
+  validFrom: string
   validThrough: string
   examLength: number
   passMark: number
@@ -36,6 +38,8 @@ type PoolSource = {
    * against the images themselves.
    */
   figures: string[]
+  /** Added to figure file names when another pool uses the same figure ids. */
+  figureSuffix?: string
 }
 
 const POOLS: PoolSource[] = [
@@ -46,6 +50,7 @@ const POOLS: PoolSource[] = [
     element: 2,
     docx: 'pool-source/technician-pool-2026-2030-errata-2026-02-19.docx',
     version: '2026-2030 Technician pool, errata (Feb 19, 2026)',
+    validFrom: '2026-07-01',
     validThrough: '2030-06-30',
     examLength: 35,
     passMark: 26,
@@ -58,10 +63,25 @@ const POOLS: PoolSource[] = [
     element: 3,
     docx: 'pool-source/general-pool-2023-2027-6th-errata-2026-02-04.docx',
     version: '2023-2027 General pool, 6th errata (Feb 4, 2026)',
+    validFrom: '2023-07-01',
     validThrough: '2027-06-30',
     examLength: 35,
     passMark: 26,
     figures: ['G7-1'],
+  },
+  {
+    id: 'general-2027',
+    letter: 'G',
+    name: 'General 2027',
+    element: 3,
+    docx: 'pool-source/general-pool-2027-2031-release-2026-12-23.docx',
+    version: '2027-2031 General pool, public release (Dec 23, 2026)',
+    validFrom: '2027-07-01',
+    validThrough: '2031-06-30',
+    examLength: 35,
+    passMark: 26,
+    figures: ['G5-1', 'G7-1'],
+    figureSuffix: '-2027',
   },
   {
     id: 'extra',
@@ -70,6 +90,7 @@ const POOLS: PoolSource[] = [
     element: 4,
     docx: 'pool-source/extra-pool-2024-2028-4th-errata-2026-02-04.docx',
     version: '2024-2028 Extra pool, 4th errata (Feb 4, 2026)',
+    validFrom: '2024-07-01',
     validThrough: '2028-06-30',
     examLength: 50,
     passMark: 37,
@@ -214,7 +235,7 @@ function ingest(src: PoolSource) {
     .sort((a, b) => Number(/image(\d+)/.exec(a)![1]) - Number(/image(\d+)/.exec(b)![1]))
   if (media.length !== src.figures.length) throw new Error(`${src.id}: expected ${src.figures.length} images, got ${media.length}`)
   const figureFiles: Record<string, string> = Object.fromEntries(
-    src.figures.map((id, idx) => [id, `${id}.${/\.(\w+)$/.exec(media[idx])![1].replace('jpeg', 'jpg')}`]),
+    src.figures.map((id, idx) => [id, `${id}${src.figureSuffix ?? ''}.${/\.(\w+)$/.exec(media[idx])![1].replace('jpeg', 'jpg')}`]),
   )
   mkdirSync(join(ROOT, 'public/figures'), { recursive: true })
   media.forEach((f, idx) => writeFileSync(join(ROOT, 'public/figures', figureFiles[src.figures[idx]]), files[f]))
@@ -228,6 +249,7 @@ function ingest(src: PoolSource) {
         name: src.name,
         element: src.element,
         version: src.version,
+        validFrom: src.validFrom,
         validThrough: src.validThrough,
         examLength: src.examLength,
         passMark: src.passMark,

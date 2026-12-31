@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { POOLS, QUESTIONS_BY_ID, skillInfo } from '../data/pool'
+import { displayId, POOLS, QUESTIONS_BY_ID, skillInfo } from '../data/pool'
 import { passMarkFor, type BossOutcome } from '../game/save'
 import { useGame } from '../store'
 import { Button, Meter, Panel } from '../ui/kit'
@@ -45,7 +45,7 @@ function BossLobby() {
         <ul className="mt-4 grid grid-cols-5 gap-2 text-center text-xs">
           {pool.subelements.map((se) => (
             <li key={se.id} className="rounded-sm bg-dust/60 py-2 ring-1 ring-line" title={skillInfo(se.id).label}>
-              <div className="text-signal">{se.id}</div>
+              <div className="text-signal">{displayId(se.id)}</div>
               <div className="text-sand-dim">×{se.examQuestions}</div>
             </li>
           ))}
@@ -128,7 +128,7 @@ function Battle({ onFinish }: { onFinish: (r: { outcome: BossOutcome; ids: strin
       <Panel
         title={
           boss.subelement
-            ? `${skillInfo(boss.subelement).miniBoss} · ${boss.subelement} mini boss · Question ${i + 1} of ${examLength}`
+            ? `${skillInfo(boss.subelement).miniBoss} · ${displayId(boss.subelement)} mini boss · Question ${i + 1} of ${examLength}`
             : `${pool.name} boss battle · Question ${i + 1} of ${examLength}`
         }
         right={`${answered}/${examLength} answered · pass ${passMarkFor(boss)}`}
@@ -222,7 +222,7 @@ function BossResult({ outcome, ids, answers, onDone }: { outcome: BossOutcome; i
 
   return (
     <div className="grid gap-4">
-      <Panel title={subelement ? `${enemy} · ${subelement} ${skillInfo(subelement).label} · report` : `${pool.name} battle report`}>
+      <Panel title={subelement ? `${enemy} · ${displayId(subelement)} ${skillInfo(subelement).label} · report` : `${pool.name} battle report`}>
         <div className="flex flex-wrap items-end gap-6">
           <div>
             <div className={`text-5xl font-bold ${score.passed ? 'text-rad glow-rad' : 'text-rust'}`}>{score.passed ? 'PASS' : 'FAIL'}</div>
@@ -253,7 +253,7 @@ function BossResult({ outcome, ids, answers, onDone }: { outcome: BossOutcome; i
         <ul className={`grid gap-2 ${subelement ? '' : 'sm:grid-cols-2'}`}>
           {rows.map((row) => (
             <li key={row.id} className="flex items-center gap-3 text-sm">
-              <span className={`${subelement ? 'w-10' : 'w-7'} text-signal`}>{row.id}</span>
+              <span className={`${subelement ? 'w-10' : 'w-7'} text-signal`}>{displayId(row.id)}</span>
               <span className={`${subelement ? 'min-w-0 flex-[2]' : 'w-44'} truncate text-xs text-sand-dim`} title={row.label}>
                 {row.label}
               </span>
@@ -275,7 +275,7 @@ function BossResult({ outcome, ids, answers, onDone }: { outcome: BossOutcome; i
                 const yours = answers[ids.indexOf(id)]
                 return (
                   <li key={id} className="border-b border-line pb-3 last:border-0">
-                    <div className="text-xs text-signal">{id}</div>
+                    <div className="text-xs text-signal">{displayId(id)}</div>
                     <p className="font-read mt-1 text-sand">{q.question}</p>
                     {q.figure && <p className="text-xs text-static">(Refers to Figure {q.figure})</p>}
                     <p className="mt-1 text-sm text-rad">
